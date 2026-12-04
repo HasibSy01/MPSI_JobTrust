@@ -9,7 +9,9 @@ use App\Services\AuditLogService;
 use App\Services\PrivateFileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class ProfilController extends Controller
 {
@@ -17,6 +19,28 @@ class ProfilController extends Controller
         private readonly PrivateFileService $privateFileService,
         private readonly AuditLogService $auditLogService,
     ) {}
+
+    public function show(Request $request): View
+    {
+        $user = $request->user();
+        $perusahaan = $user->perusahaan()->firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'nama_perusahaan' => $user->name,
+                'bidang_industri' => '-',
+                'alamat' => '-',
+                'email_kontak' => $user->email,
+                'status_verifikasi' => 'Menunggu',
+            ],
+        );
+
+        $dokumens = $perusahaan->dokumenPerusahaans()->latest()->get();
+
+        return view('perusahaan.profil', [
+            'perusahaan' => $perusahaan,
+            'dokumens' => $dokumens,
+        ]);
+    }
 
     public function update(UpdateProfilPerusahaanRequest $request): JsonResponse|RedirectResponse
     {
@@ -37,6 +61,8 @@ class ProfilController extends Controller
             );
         });
 
+        $user->unsetRelation('perusahaan');
+
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Profil perusahaan berhasil diperbarui.',
@@ -50,7 +76,7 @@ class ProfilController extends Controller
     public function storeLegalitas(StoreLegalitasRequest $request): JsonResponse|RedirectResponse
     {
         $user = $request->user();
-        $perusahaan = $user->perusahaan;
+        $perusahaan = $user->perusahaan()->first();
         if ($perusahaan === null) {
             abort(422, 'Profil perusahaan belum tersedia.');
         }

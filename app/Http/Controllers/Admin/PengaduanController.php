@@ -8,13 +8,46 @@ use App\Models\LaporanPengaduan;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class PengaduanController extends Controller
 {
     public function __construct(
         private readonly AuditLogService $auditLogService,
     ) {}
+
+    public function index(Request $request): View
+    {
+        $query = LaporanPengaduan::query()
+            ->with(['lowongan.perusahaan', 'pencariKerja'])
+            ->latest('tanggal')
+            ->latest('id');
+
+        if ($status = trim((string) $request->query('status', ''))) {
+            if (in_array($status, ['Menunggu', 'Selesai', 'Diabaikan'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($sub) use ($search): void {
+                $sub->where('alasan', 'like', "%{$search}%")
+                    ->orWhereHas('lowongan', function ($lq) use ($search): void {
+                        $lq->where('judul', 'like', "%{$search}%")
+                            ->orWhereHas('perusahaan', fn ($pq) => $pq->where('nama_perusahaan', 'like', "%{$search}%"));
+                    });
+            });
+        }
+
+        $menungguCount = LaporanPengaduan::query()->where('status', 'Menunggu')->count();
+
+        return view('admin.pengaduan.index', [
+            'laporans' => $query->paginate(15),
+            'menungguCount' => $menungguCount,
+        ]);
+    }
 
     public function tindak(TindakPengaduanRequest $request, LaporanPengaduan $laporan): JsonResponse|RedirectResponse
     {
@@ -64,7 +97,6 @@ class PengaduanController extends Controller
                 return;
             }
 
-            // Aksi: nonaktifkan pelanggar
             $laporan->update([
                 'status' => 'Selesai',
                 'catatan_admin' => $catatanAdmin,

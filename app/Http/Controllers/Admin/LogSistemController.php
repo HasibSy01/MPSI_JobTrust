@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\LogSistem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class LogSistemController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
         $query = LogSistem::query()
             ->with('user')
@@ -38,6 +39,19 @@ class LogSistemController extends Controller
             });
         }
 
-        return response()->json($query->paginate(25));
+        $logs = $query->paginate(25);
+
+        if ($request->expectsJson()) {
+            return response()->json($logs);
+        }
+
+        $aksiOptions = LogSistem::query()->select('aksi')->distinct()->orderBy('aksi')->pluck('aksi');
+        $statusOptions = LogSistem::query()->select('status_badge')->distinct()->orderBy('status_badge')->pluck('status_badge');
+
+        return view('admin.log-sistem.index', [
+            'logs' => $logs,
+            'aksiOptions' => $aksiOptions,
+            'statusOptions' => $statusOptions,
+        ]);
     }
 }

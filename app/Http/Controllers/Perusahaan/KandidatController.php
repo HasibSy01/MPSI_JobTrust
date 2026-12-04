@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class KandidatController extends Controller
 {
@@ -18,11 +19,22 @@ class KandidatController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
-        $perusahaan = $request->user()->perusahaan;
+        $perusahaan = $request->user()->perusahaan()->first();
+        $selectedLowonganId = $request->query('lowongan_id');
+
         if ($perusahaan === null) {
-            return response()->json(['data' => []]);
+            if ($request->expectsJson()) {
+                return response()->json(['data' => []]);
+            }
+
+            return view('perusahaan.kandidat.index', [
+                'kandidats' => collect(),
+                'lowongans' => collect(),
+                'selectedLowonganId' => null,
+                'totalLolosAll' => 0,
+            ]);
         }
 
         $query = Lamaran::query()
@@ -32,8 +44,8 @@ class KandidatController extends Controller
             ->orderByDesc('skor_kecocokan')
             ->orderByDesc('tanggal_lamar');
 
-        if ($lowonganId = $request->query('lowongan_id')) {
-            $query->where('lowongan_id', (int) $lowonganId);
+        if ($selectedLowonganId) {
+            $query->where('lowongan_id', (int) $selectedLowonganId);
         }
 
         if ($status = $request->query('status')) {
@@ -42,8 +54,28 @@ class KandidatController extends Controller
             }
         }
 
-        return response()->json([
-            'data' => $query->get(),
+        $kandidats = $query->get();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'data' => $kandidats,
+            ]);
+        }
+
+        $lowongans = $perusahaan->lowongans()
+            ->withCount([
+                'lamarans as lolos_count' => fn ($q) => $q->where('status', '!=', 'Ditolak Otomatis'),
+            ])
+            ->latest()
+            ->get();
+
+        $totalLolosAll = (int) $lowongans->sum('lolos_count');
+
+        return view('perusahaan.kandidat.index', [
+            'kandidats' => $kandidats,
+            'lowongans' => $lowongans,
+            'selectedLowonganId' => $selectedLowonganId,
+            'totalLolosAll' => $totalLolosAll,
         ]);
     }
 
@@ -56,7 +88,7 @@ class KandidatController extends Controller
         }
 
         $user = $request->user();
-        $perusahaan = $user->perusahaan;
+        $perusahaan = $user->perusahaan()->first();
         $validated = $request->validated();
         $oldStatus = $lamaran->status;
         $newStatus = $validated['status'];

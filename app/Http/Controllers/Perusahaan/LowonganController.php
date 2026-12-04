@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class LowonganController extends Controller
 {
@@ -21,9 +22,59 @@ class LowonganController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
+    public function index(Request $request): View
+    {
+        $perusahaan = $request->user()->perusahaan()->first();
+        $activeStatus = trim((string) $request->query('status', ''));
+
+        if ($perusahaan === null) {
+            return view('perusahaan.lowongan.index', [
+                'lowongans' => collect(),
+                'activeStatus' => $activeStatus,
+            ]);
+        }
+
+        $query = $perusahaan->lowongans()
+            ->with([
+                'kriteria',
+                'verifikasiLowongans' => fn ($q) => $q->latest('waktu'),
+            ])
+            ->withCount([
+                'lamarans',
+                'lamarans as lolos_count' => fn ($q) => $q->where('status', '!=', 'Ditolak Otomatis'),
+            ])
+            ->latest();
+
+        if ($activeStatus !== '') {
+            $query->where('status', $activeStatus);
+        }
+
+        return view('perusahaan.lowongan.index', [
+            'lowongans' => $query->get(),
+            'activeStatus' => $activeStatus,
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('perusahaan.lowongan.form', [
+            'lowongan' => null,
+        ]);
+    }
+
+    public function edit(Lowongan $lowongan): View
+    {
+        Gate::authorize('manage', $lowongan);
+        $lowongan->load('kriteria');
+
+        return view('perusahaan.lowongan.form', [
+            'lowongan' => $lowongan,
+        ]);
+    }
+
     public function store(StoreLowonganRequest $request): JsonResponse|RedirectResponse
     {
-        $perusahaan = $request->user()->perusahaan;
+        $perusahaan = $request->user()->perusahaan()->first();
         if ($perusahaan === null) {
             abort(422, 'Profil perusahaan belum tersedia.');
         }
@@ -68,7 +119,8 @@ class LowonganController extends Controller
             ], 201);
         }
 
-        return back()
+        return redirect()
+            ->route('perusahaan.lowongan.index')
             ->with('success', $simpanDraft
                 ? 'Lowongan berhasil disimpan sebagai Draft.'
                 : "Lowongan berhasil dibuat dengan status: {$lowongan->status}.")
@@ -117,7 +169,9 @@ class LowonganController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Lowongan berhasil diperbarui.');
+        return redirect()
+            ->route('perusahaan.lowongan.index')
+            ->with('success', 'Lowongan berhasil diperbarui.');
     }
 
     public function tutup(Request $request, Lowongan $lowongan): JsonResponse|RedirectResponse
@@ -128,7 +182,7 @@ class LowonganController extends Controller
 
         $this->auditLogService->record(
             user: $request->user(),
-            aktorModul: $request->user()->perusahaan->nama_perusahaan,
+            aktorModul: $request->user()->perusahaan()->first()?->nama_perusahaan ?? $request->user()->name,
             aksi: 'tutup_lowongan',
             aktivitasHasil: "Perusahaan menutup lowongan '{$lowongan->judul}'.",
             target: $lowongan->judul,

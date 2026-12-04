@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AkunController as AdminAkunController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LogSistemController as AdminLogSistemController;
 use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Admin\VerifikasiLowonganController as AdminVerifikasiLowonganController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Pelamar\DashboardController as PelamarDashboardControll
 use App\Http\Controllers\Pelamar\LamaranController as PelamarLamaranController;
 use App\Http\Controllers\Pelamar\PengaduanController as PelamarPengaduanController;
 use App\Http\Controllers\Pelamar\ProfilController as PelamarProfilController;
+use App\Http\Controllers\Perusahaan\DashboardController as PerusahaanDashboardController;
 use App\Http\Controllers\Perusahaan\KandidatController as PerusahaanKandidatController;
 use App\Http\Controllers\Perusahaan\LowonganController as PerusahaanLowonganController;
 use App\Http\Controllers\Perusahaan\ProfilController as PerusahaanProfilController;
@@ -43,21 +45,33 @@ Route::middleware(['auth', 'active'])->prefix('berkas')->name('berkas.')->group(
 
 // Admin Platform
 Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/dashboard', fn () => view('dashboards.admin'))->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/akun', [AdminAkunController::class, 'index'])->name('akun.index');
     Route::patch('/akun/{user}/toggle-aktif', [AdminAkunController::class, 'toggleAktif'])->name('akun.toggle-aktif');
     Route::patch('/perusahaan/{perusahaan}/verifikasi', [AdminAkunController::class, 'verifikasiPerusahaan'])->name('perusahaan.verifikasi');
+
+    Route::get('/verifikasi-lowongan', [AdminVerifikasiLowonganController::class, 'index'])->name('verifikasi-lowongan.index');
     Route::patch('/lowongan/{lowongan}/tinjau', [AdminVerifikasiLowonganController::class, 'tinjau'])->name('lowongan.tinjau');
+
+    Route::get('/pengaduan', [AdminPengaduanController::class, 'index'])->name('pengaduan.index');
     Route::patch('/pengaduan/{laporan}', [AdminPengaduanController::class, 'tindak'])->name('pengaduan.tindak');
+
     Route::get('/log-sistem', [AdminLogSistemController::class, 'index'])->name('log-sistem.index');
 });
 
 // Perusahaan
 Route::middleware(['auth', 'active', 'role:perusahaan'])->prefix('perusahaan')->name('perusahaan.')->group(function (): void {
-    Route::get('/dashboard', fn () => view('dashboards.perusahaan'))->name('dashboard');
+    Route::get('/dashboard', [PerusahaanDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/profil', [PerusahaanProfilController::class, 'show'])->name('profil.show');
     Route::put('/profil', [PerusahaanProfilController::class, 'update'])->name('profil.update');
     Route::post('/legalitas', [PerusahaanProfilController::class, 'storeLegalitas'])->name('legalitas.store');
 
+    Route::get('/lowongan', [PerusahaanLowonganController::class, 'index'])->name('lowongan.index');
+    Route::get('/lowongan/buat', [PerusahaanLowonganController::class, 'create'])->name('lowongan.create');
     Route::post('/lowongan', [PerusahaanLowonganController::class, 'store'])->name('lowongan.store');
+    Route::get('/lowongan/{lowongan}/edit', [PerusahaanLowonganController::class, 'edit'])->name('lowongan.edit');
     Route::put('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'update'])->name('lowongan.update');
     Route::patch('/lowongan/{lowongan}/tutup', [PerusahaanLowonganController::class, 'tutup'])->name('lowongan.tutup');
 

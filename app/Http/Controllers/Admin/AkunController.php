@@ -11,12 +11,44 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AkunController extends Controller
 {
     public function __construct(
         private readonly AuditLogService $auditLogService,
     ) {}
+
+    public function index(Request $request): View
+    {
+        $query = User::query()
+            ->with(['perusahaan.dokumenPerusahaans'])
+            ->latest();
+
+        if ($role = trim((string) $request->query('role', ''))) {
+            if (in_array($role, [User::ROLE_PENCARI_KERJA, User::ROLE_PERUSAHAAN, User::ROLE_ADMIN], true)) {
+                $query->where('role', $role);
+            }
+        }
+
+        $status = trim((string) $request->query('status', ''));
+        if ($status === 'aktif') {
+            $query->where('aktif', true);
+        } elseif ($status === 'nonaktif') {
+            $query->where('aktif', false);
+        }
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($sub) use ($search): void {
+                $sub->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        return view('admin.akun.index', [
+            'users' => $query->paginate(15),
+        ]);
+    }
 
     public function toggleAktif(Request $request, User $user): JsonResponse|RedirectResponse
     {
