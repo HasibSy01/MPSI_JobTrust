@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pelamar;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PublicLowonganController;
 use App\Http\Requests\Pelamar\StoreLamaranRequest;
 use App\Models\Cv;
 use App\Models\Lamaran;
@@ -11,6 +12,7 @@ use App\Services\AutoScreeningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class LamaranController extends Controller
 {
@@ -18,26 +20,67 @@ class LamaranController extends Controller
         private readonly AutoScreeningService $autoScreeningService,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
-        $pelamar = $request->user()->pencariKerja;
+        $pelamar = $request->user()->pencariKerja()->first();
+        $activeStatus = trim((string) $request->query('status', ''));
+
         if ($pelamar === null) {
-            return response()->json(['data' => []]);
+            if ($request->expectsJson()) {
+                return response()->json(['data' => []]);
+            }
+
+            return view('pelamar.lamaran', [
+                'pelamar' => null,
+                'lamarans' => collect(),
+                'activeStatus' => $activeStatus,
+                'summary' => ['total' => 0, 'lolos_diterima' => 0, 'wawancara' => 0, 'ditolak' => 0],
+                'criteriaBreakdowns' => [],
+            ]);
         }
 
-        $lamarans = $pelamar->lamarans()
-            ->with(['lowongan.perusahaan', 'cv'])
+        $allLamarans = $pelamar->lamarans()
+            ->with(['lowongan.perusahaan', 'lowongan.kriteria', 'cv'])
             ->latest('tanggal_lamar')
             ->get();
 
-        return response()->json([
-            'data' => $lamarans,
+        $filteredLamarans = $activeStatus !== ''
+            ? $allLamarans->where('status', $activeStatus)->values()
+            : $allLamarans;
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'data' => $filteredLamarans,
+            ]);
+        }
+
+        $criteriaBreakdowns = [];
+        foreach ($filteredLamarans as $lamaran) {
+            if ($lamaran->lowongan !== null) {
+                $criteriaBreakdowns[$lamaran->id] = PublicLowonganController::estimateMatchDetail(
+                    $lamaran->lowongan,
+                    $pelamar,
+                );
+            }
+        }
+
+        return view('pelamar.lamaran', [
+            'pelamar' => $pelamar,
+            'lamarans' => $filteredLamarans,
+            'activeStatus' => $activeStatus,
+            'summary' => [
+                'total' => $allLamarans->count(),
+                'lolos_diterima' => $allLamarans->whereIn('status', ['Lolos Screening', 'Diterima'])->count(),
+                'wawancara' => $allLamarans->where('status', 'Wawancara')->count(),
+                'ditolak' => $allLamarans->whereIn('status', ['Ditolak Otomatis', 'Ditolak Manual'])->count(),
+            ],
+            'criteriaBreakdowns' => $criteriaBreakdowns,
         ]);
     }
 
     public function store(StoreLamaranRequest $request, Lowongan $lowongan): JsonResponse|RedirectResponse
     {
-        $pelamar = $request->user()->pencariKerja;
+        $pelamar = $request->user()->pencariKerja()->first();
         if ($pelamar === null) {
             return $this->errorResponse($request, 'Profil pencari kerja belum lengkap.', 422);
         }

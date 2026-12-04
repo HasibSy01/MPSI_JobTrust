@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Admin\VerifikasiLowonganController as AdminVerifikasiLowonganController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Pelamar\CvController as PelamarCvController;
+use App\Http\Controllers\Pelamar\DashboardController as PelamarDashboardController;
 use App\Http\Controllers\Pelamar\LamaranController as PelamarLamaranController;
 use App\Http\Controllers\Pelamar\PengaduanController as PelamarPengaduanController;
 use App\Http\Controllers\Pelamar\ProfilController as PelamarProfilController;
@@ -17,7 +18,7 @@ use App\Http\Controllers\PublicLowonganController;
 use Illuminate\Support\Facades\Route;
 
 // Publik
-Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/', [PublicLowonganController::class, 'home'])->name('home');
 Route::get('/lowongan', [PublicLowonganController::class, 'index'])->name('public.lowongan.index');
 Route::get('/lowongan/{lowongan}', [PublicLowonganController::class, 'show'])->name('public.lowongan.show');
 
@@ -66,7 +67,8 @@ Route::middleware(['auth', 'active', 'role:perusahaan'])->prefix('perusahaan')->
 
 // Pencari Kerja (Pelamar)
 Route::middleware(['auth', 'active', 'role:pencari_kerja'])->prefix('pelamar')->name('pelamar.')->group(function (): void {
-    Route::get('/dashboard', fn () => view('dashboards.pelamar'))->name('dashboard');
+    Route::get('/dashboard', [PelamarDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profil', [PelamarProfilController::class, 'show'])->name('profil.show');
     Route::put('/profil', [PelamarProfilController::class, 'update'])->name('profil.update');
 
     Route::post('/cv', [PelamarCvController::class, 'store'])->name('cv.store');

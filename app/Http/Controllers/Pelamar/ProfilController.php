@@ -6,10 +6,32 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelamar\UpdateProfilPelamarRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class ProfilController extends Controller
 {
+    public function show(Request $request): View
+    {
+        $user = $request->user();
+        $pelamar = $user->pencariKerja()->firstOrCreate(
+            ['user_id' => $user->id],
+            ['nama_lengkap' => $user->name],
+        );
+
+        $cvs = $pelamar->cvs()
+            ->orderByDesc('is_aktif')
+            ->latest('tgl_unggah')
+            ->get();
+
+        return view('pelamar.profil', [
+            'pelamar' => $pelamar,
+            'cvs' => $cvs,
+            'profileCompleteness' => DashboardController::calculateCompleteness($pelamar),
+        ]);
+    }
+
     public function update(UpdateProfilPelamarRequest $request): JsonResponse|RedirectResponse
     {
         $user = $request->user();
@@ -30,6 +52,8 @@ class ProfilController extends Controller
                 ],
             );
         });
+
+        $user->unsetRelation('pencariKerja');
 
         if ($request->expectsJson()) {
             return response()->json([
