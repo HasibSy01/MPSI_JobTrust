@@ -1,10 +1,27 @@
 <?php
 
+use App\Http\Controllers\Admin\AkunController as AdminAkunController;
+use App\Http\Controllers\Admin\LogSistemController as AdminLogSistemController;
+use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
+use App\Http\Controllers\Admin\VerifikasiLowonganController as AdminVerifikasiLowonganController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Pelamar\CvController as PelamarCvController;
+use App\Http\Controllers\Pelamar\LamaranController as PelamarLamaranController;
+use App\Http\Controllers\Pelamar\PengaduanController as PelamarPengaduanController;
+use App\Http\Controllers\Pelamar\ProfilController as PelamarProfilController;
+use App\Http\Controllers\Perusahaan\KandidatController as PerusahaanKandidatController;
+use App\Http\Controllers\Perusahaan\LowonganController as PerusahaanLowonganController;
+use App\Http\Controllers\Perusahaan\ProfilController as PerusahaanProfilController;
+use App\Http\Controllers\PrivateFileController;
+use App\Http\Controllers\PublicLowonganController;
 use Illuminate\Support\Facades\Route;
 
+// Publik
 Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/lowongan', [PublicLowonganController::class, 'index'])->name('public.lowongan.index');
+Route::get('/lowongan/{lowongan}', [PublicLowonganController::class, 'show'])->name('public.lowongan.show');
 
+// Autentikasi
 Route::middleware('guest')->group(function (): void {
     Route::get('/masuk', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])->name('login.attempt');
@@ -17,14 +34,47 @@ Route::post('/keluar', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::get('/admin/dashboard', fn () => view('dashboards.admin'))
-    ->middleware(['auth', 'active', 'role:admin'])
-    ->name('admin.dashboard');
+// Berkas Privat (Anti-IDOR, NFR-02)
+Route::middleware(['auth', 'active'])->prefix('berkas')->name('berkas.')->group(function (): void {
+    Route::get('/cv/{cv}', [PrivateFileController::class, 'downloadCv'])->name('cv.download');
+    Route::get('/legalitas/{dokumen}', [PrivateFileController::class, 'downloadLegalitas'])->name('legalitas.download');
+});
 
-Route::get('/perusahaan/dashboard', fn () => view('dashboards.perusahaan'))
-    ->middleware(['auth', 'active', 'role:perusahaan'])
-    ->name('perusahaan.dashboard');
+// Admin Platform
+Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/dashboard', fn () => view('dashboards.admin'))->name('dashboard');
+    Route::patch('/akun/{user}/toggle-aktif', [AdminAkunController::class, 'toggleAktif'])->name('akun.toggle-aktif');
+    Route::patch('/perusahaan/{perusahaan}/verifikasi', [AdminAkunController::class, 'verifikasiPerusahaan'])->name('perusahaan.verifikasi');
+    Route::patch('/lowongan/{lowongan}/tinjau', [AdminVerifikasiLowonganController::class, 'tinjau'])->name('lowongan.tinjau');
+    Route::patch('/pengaduan/{laporan}', [AdminPengaduanController::class, 'tindak'])->name('pengaduan.tindak');
+    Route::get('/log-sistem', [AdminLogSistemController::class, 'index'])->name('log-sistem.index');
+});
 
-Route::get('/pelamar/dashboard', fn () => view('dashboards.pelamar'))
-    ->middleware(['auth', 'active', 'role:pencari_kerja'])
-    ->name('pelamar.dashboard');
+// Perusahaan
+Route::middleware(['auth', 'active', 'role:perusahaan'])->prefix('perusahaan')->name('perusahaan.')->group(function (): void {
+    Route::get('/dashboard', fn () => view('dashboards.perusahaan'))->name('dashboard');
+    Route::put('/profil', [PerusahaanProfilController::class, 'update'])->name('profil.update');
+    Route::post('/legalitas', [PerusahaanProfilController::class, 'storeLegalitas'])->name('legalitas.store');
+
+    Route::post('/lowongan', [PerusahaanLowonganController::class, 'store'])->name('lowongan.store');
+    Route::put('/lowongan/{lowongan}', [PerusahaanLowonganController::class, 'update'])->name('lowongan.update');
+    Route::patch('/lowongan/{lowongan}/tutup', [PerusahaanLowonganController::class, 'tutup'])->name('lowongan.tutup');
+
+    Route::get('/kandidat', [PerusahaanKandidatController::class, 'index'])->name('kandidat.index');
+    Route::patch('/lamaran/{lamaran}/keputusan', [PerusahaanKandidatController::class, 'keputusan'])->name('lamaran.keputusan');
+});
+
+// Pencari Kerja (Pelamar)
+Route::middleware(['auth', 'active', 'role:pencari_kerja'])->prefix('pelamar')->name('pelamar.')->group(function (): void {
+    Route::get('/dashboard', fn () => view('dashboards.pelamar'))->name('dashboard');
+    Route::put('/profil', [PelamarProfilController::class, 'update'])->name('profil.update');
+
+    Route::post('/cv', [PelamarCvController::class, 'store'])->name('cv.store');
+    Route::patch('/cv/{cv}/aktif', [PelamarCvController::class, 'setAktif'])->name('cv.aktif');
+    Route::delete('/cv/{cv}', [PelamarCvController::class, 'destroy'])->name('cv.destroy');
+
+    Route::get('/lamaran', [PelamarLamaranController::class, 'index'])->name('lamaran.index');
+    Route::post('/lowongan/{lowongan}/lamar', [PelamarLamaranController::class, 'store'])->name('lamaran.store');
+
+    Route::post('/lowongan/{lowongan}/lapor', [PelamarPengaduanController::class, 'store'])->name('pengaduan.store');
+});
