@@ -10,19 +10,15 @@
             'classes' => 'bg-emerald-50 text-emerald-800 border-emerald-300',
             'dot' => 'bg-emerald-600',
         ],
-        'Wawancara' => [
-            'classes' => 'bg-blue-50 text-[#0060D0] border-blue-200',
-            'dot' => 'bg-[#0060D0]',
-        ],
-        'Ditinjau Admin' => [
-            'classes' => 'bg-indigo-50 text-[#103080] border-indigo-200',
-            'dot' => 'bg-[#103080]',
-        ],
-        'Menunggu' => [
-            'classes' => 'bg-amber-50 text-amber-800 border-amber-200',
+        'Menunggu', 'Wawancara' => [
+            'classes' => 'bg-amber-50 text-amber-700 border-amber-200',
             'dot' => 'bg-amber-500',
         ],
-        'Ditolak Otomatis', 'Ditolak Manual', 'Ditolak', 'Dinonaktifkan' => [
+        'Ditinjau Admin' => [
+            'classes' => 'bg-[#EFF6FF] text-[#103080] border-blue-200',
+            'dot' => 'bg-[#103080]',
+        ],
+        'Ditolak Otomatis', 'Ditolak Manual', 'Ditolak', 'Dinonaktifkan', 'Nonaktif' => [
             'classes' => 'bg-rose-50 text-rose-700 border-rose-200',
             'dot' => 'bg-rose-500',
         ],

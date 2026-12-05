@@ -4,29 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'JobTrust — Lowongan Kerja & Auto-Screening CV')</title>
+    <title>@yield('title', 'JobTrust - Lowongan Kerja & Auto-Screening CV')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-800 flex flex-col">
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white" x-data="{ mobileMenu: false }">
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col" x-data="{ scrolled: false }" @scroll.window="scrolled = window.scrollY > 8">
+    <header class="jt-sticky-nav" :class="scrolled ? 'shadow-sm' : ''" x-data="{ mobileMenu: false }">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0060D0] rounded-lg">
+            <div class="flex min-w-0 items-center gap-8">
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D63ED]">
                     <img src="{{ asset('images/logo_jobtrust.png') }}" alt="Logo JobTrust" class="h-8 w-auto">
-                    <span class="text-lg font-bold tracking-tight text-[#0A2463]">JobTrust</span>
+                    <span class="text-lg font-bold tracking-tight text-[#0B1F4B]">JobTrust</span>
                 </a>
 
                 <nav class="hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
                     <a href="{{ route('home') }}"
-                       class="rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('home') ? 'bg-blue-50 text-[#0060D0]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
+                       class="rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('home') ? 'bg-[#EFF6FF] text-[#103080]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
                         Beranda
                     </a>
                     <a href="{{ route('public.lowongan.index') }}"
-                       class="rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('public.lowongan.*') ? 'bg-blue-50 text-[#0060D0]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
+                       class="rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('public.lowongan.*') ? 'bg-[#EFF6FF] text-[#103080]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
                         Cari Lowongan
                     </a>
                     <a href="{{ route('register', ['role' => 'perusahaan']) }}"
-                       class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-[#0A2463]">
+                       class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-[#0B1F4B]">
                         Untuk Perusahaan
                     </a>
                 </nav>
@@ -72,8 +72,8 @@
              x-transition:leave-end="opacity-0"
              class="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
             <nav class="space-y-1">
-                <a href="{{ route('home') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ request()->routeIs('home') ? 'bg-blue-50 text-[#0060D0]' : 'text-slate-700 hover:bg-slate-50' }}">Beranda</a>
-                <a href="{{ route('public.lowongan.index') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ request()->routeIs('public.lowongan.*') ? 'bg-blue-50 text-[#0060D0]' : 'text-slate-700 hover:bg-slate-50' }}">Cari Lowongan</a>
+                <a href="{{ route('home') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ request()->routeIs('home') ? 'bg-[#EFF6FF] text-[#103080]' : 'text-slate-700 hover:bg-slate-50' }}">Beranda</a>
+                <a href="{{ route('public.lowongan.index') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ request()->routeIs('public.lowongan.*') ? 'bg-[#EFF6FF] text-[#103080]' : 'text-slate-700 hover:bg-slate-50' }}">Cari Lowongan</a>
                 <a href="{{ route('register', ['role' => 'perusahaan']) }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Untuk Perusahaan</a>
             </nav>
             <div class="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
@@ -91,17 +91,17 @@
         @yield('content')
     </main>
 
-    <footer class="mt-16 border-t border-slate-200 bg-white">
+    <footer class="mt-16 border-t border-slate-200/80 bg-white">
         <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-7 text-xs text-slate-600 sm:flex-row sm:px-6 lg:px-8">
             <div class="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
                 <img src="{{ asset('images/logo_jobtrust.png') }}" alt="Logo JobTrust" class="h-6 w-auto">
-                <span class="font-bold text-[#0A2463]">JobTrust</span>
+                <span class="font-bold text-[#0B1F4B]">JobTrust</span>
                 <span class="text-slate-400">&bull;</span>
                 <span>Sistem Informasi Lowongan Kerja dengan Auto-Screening CV</span>
             </div>
             <div class="flex items-center gap-4">
-                <a href="{{ route('public.lowongan.index') }}" class="font-semibold text-slate-600 hover:text-[#0060D0]">Lowongan</a>
-                <a href="{{ route('register') }}" class="font-semibold text-slate-600 hover:text-[#0060D0]">Daftar Akun</a>
+                <a href="{{ route('public.lowongan.index') }}" class="font-semibold text-slate-600 hover:text-[#1D63ED]">Lowongan</a>
+                <a href="{{ route('register') }}" class="font-semibold text-slate-600 hover:text-[#1D63ED]">Daftar Akun</a>
                 <span class="text-slate-400">&copy; {{ date('Y') }} JobTrust</span>
             </div>
         </div>

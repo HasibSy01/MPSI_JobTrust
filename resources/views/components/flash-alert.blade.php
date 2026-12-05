@@ -8,8 +8,8 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          role="status"
-         class="mb-5 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-        <div class="flex items-start gap-2.5">
+         class="jt-fade-in-up mb-5 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-2xs">
+        <div class="flex min-w-0 items-start gap-2.5">
             <x-icon name="check-circle" class="mt-0.5 size-4 text-emerald-600" />
             <span class="font-semibold">{{ session('success') }}</span>
         </div>
@@ -31,8 +31,8 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          role="alert"
-         class="mb-5 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-        <div class="flex items-start gap-2.5">
+         class="jt-fade-in-up mb-5 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-2xs">
+        <div class="flex min-w-0 items-start gap-2.5">
             <x-icon name="x-circle" class="mt-0.5 size-4 text-rose-600" />
             <span class="font-semibold">{{ session('error') }}</span>
         </div>
@@ -54,11 +54,11 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          role="alert"
-         class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+         class="jt-fade-in-up mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-2xs">
         <div class="flex items-start justify-between gap-3">
-            <div class="flex items-start gap-2.5">
+            <div class="flex min-w-0 items-start gap-2.5">
                 <x-icon name="alert-triangle" class="mt-0.5 size-4 text-rose-600" />
-                <div>
+                <div class="min-w-0">
                     <p class="font-bold">Periksa kembali data yang dikirim:</p>
                     <ul class="mt-1 list-disc space-y-0.5 pl-4 text-xs sm:text-sm">
                         @foreach ($errors->all() as $error)

@@ -1,6 +1,6 @@
 @extends('layouts.perusahaan')
 
-@section('title', 'Lowongan Saya — JobTrust')
+@section('title', 'Lowongan Saya - JobTrust')
 @section('page_title', 'Lowongan Saya')
 
 @php
@@ -20,7 +20,7 @@
         <div class="flex flex-wrap items-center gap-2">
             @foreach ($statuses as $val => $label)
                 <a href="{{ route('perusahaan.lowongan.index', $val !== '' ? ['status' => $val] : []) }}"
-                   class="rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors {{ $activeStatus === $val ? 'bg-[#0060D0] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
+                   class="rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 {{ $activeStatus === $val ? 'bg-[#1D63ED] text-white shadow-xs' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
                     {{ $label }}
                 </a>
             @endforeach
@@ -34,7 +34,7 @@
 
     <section class="jt-card mt-5 overflow-hidden">
         @if ($lowongans->isEmpty())
-            <x-empty-state class="border-0 rounded-none"
+            <x-empty-state class="border-0 rounded-none shadow-none"
                            icon="briefcase"
                            title="Belum ada lowongan pada status ini"
                            description="Buat lowongan baru dengan kriteria persyaratan terstruktur untuk mengaktifkan Auto-Screening CV."
@@ -46,10 +46,10 @@
                     <thead class="bg-[#F8FAFC] text-xs font-bold text-slate-500">
                         <tr>
                             <th class="px-6 py-3.5">Posisi &amp; Lokasi</th>
-                            <th class="px-6 py-3.5">Kriteria Wajib</th>
-                            <th class="px-6 py-3.5">Pelamar</th>
-                            <th class="px-6 py-3.5">Batas Waktu</th>
-                            <th class="px-6 py-3.5">Status</th>
+                            <th class="px-4 py-3.5">Kriteria Wajib</th>
+                            <th class="px-4 py-3.5">Pelamar</th>
+                            <th class="px-4 py-3.5">Batas Waktu</th>
+                            <th class="px-4 py-3.5">Status</th>
                             <th class="px-6 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -58,11 +58,11 @@
                             @php
                                 $latestVerif = $lowongan->verifikasiLowongans->first();
                             @endphp
-                            <tr class="transition-colors hover:bg-slate-50/70">
+                            <tr class="jt-table-row">
                                 <td class="px-6 py-4">
-                                    <p class="font-bold text-[#0A2463]">{{ $lowongan->judul }}</p>
+                                    <p class="font-bold text-[#0B1F4B]">{{ $lowongan->judul }}</p>
                                     <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500">
-                                        <x-icon name="map-pin" class="size-3.5 text-slate-400" />
+                                        <x-icon name="map-pin" class="size-4 text-slate-400" />
                                         <span>{{ $lowongan->lokasi_kerja }}</span>
                                     </p>
                                     @if (in_array($lowongan->status, ['Ditinjau Admin', 'Ditolak'], true) && $latestVerif?->catatan)
@@ -71,34 +71,34 @@
                                         </p>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 text-xs text-slate-600">
+                                <td class="px-4 py-4 text-xs text-slate-600">
                                     @if ($lowongan->kriteria)
                                         <p class="font-bold text-slate-700">
                                             Min. {{ $lowongan->kriteria->min_pendidikan }} &bull; {{ $lowongan->kriteria->min_pengalaman_tahun }} thn &bull; Skor &ge; {{ (int) round($lowongan->kriteria->batas_skor_minimal) }}%
                                         </p>
-                                        <p class="mt-0.5 text-slate-500">{{ implode(', ', array_slice($lowongan->kriteria->skill_wajib ?? [], 0, 4)) }}</p>
+                                        <p class="mt-0.5 text-slate-500">{{ implode(', ', array_slice($lowongan->kriteria->skill_wajib ?? [], 0, 3)) }}</p>
                                     @else
                                         <span class="text-slate-400">Belum diatur</span>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 text-xs">
-                                    <span class="font-bold text-[#0A2463]">{{ $lowongan->lolos_count }} lolos</span>
+                                <td class="px-4 py-4 text-xs">
+                                    <span class="font-bold text-[#0B1F4B]">{{ $lowongan->lolos_count }} lolos</span>
                                     <span class="text-slate-400">/ {{ $lowongan->lamarans_count }} total</span>
                                 </td>
-                                <td class="px-6 py-4 text-xs text-slate-500">{{ $lowongan->batas_waktu?->translatedFormat('d M Y') }}</td>
-                                <td class="px-6 py-4">
+                                <td class="px-4 py-4 text-xs text-slate-500">{{ $lowongan->batas_waktu?->translatedFormat('d M Y') }}</td>
+                                <td class="px-4 py-4">
                                     <x-status-badge :status="$lowongan->status" />
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-2">
                                         <a href="{{ route('perusahaan.kandidat.index', ['lowongan_id' => $lowongan->id]) }}"
-                                           class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-[#0060D0] transition-colors hover:bg-blue-100">
-                                            <x-icon name="users" class="size-3.5" />
+                                           class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-[#EFF6FF] px-2.5 py-1.5 text-xs font-bold text-[#103080] transition-colors hover:bg-blue-100">
+                                            <x-icon name="users" class="size-4" />
                                             <span>Lihat Kandidat</span>
                                         </a>
                                         <a href="{{ route('perusahaan.lowongan.edit', $lowongan) }}"
                                            class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50">
-                                            <x-icon name="edit" class="size-3.5" />
+                                            <x-icon name="edit" class="size-4" />
                                             <span>Edit</span>
                                         </a>
                                         @if ($lowongan->status !== 'Ditutup')
@@ -107,7 +107,7 @@
                                                 @method('PATCH')
                                                 <button type="submit"
                                                         class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50">
-                                                    <x-icon name="x-circle" class="size-3.5" />
+                                                    <x-icon name="x-circle" class="size-4" />
                                                     <span>Tutup</span>
                                                 </button>
                                             </form>

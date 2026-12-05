@@ -11,22 +11,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Platform — JobTrust')</title>
+    <title>@yield('title', 'Admin Platform - JobTrust')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F4F7FB] text-slate-800" x-data="{ sidebarOpen: false }">
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800" x-data="{ sidebarOpen: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 8">
     <div class="flex min-h-screen">
         <div x-show="sidebarOpen" x-cloak x-transition.opacity @click="sidebarOpen = false"
              class="fixed inset-0 z-30 bg-slate-900/35 lg:hidden"></div>
 
-        {{-- Sidebar Admin: Permukaan Terang Bersih dengan Aksen Navy #103080 --}}
+        {{-- Sidebar Admin: Daylight Clean dengan Aksen Navy #103080 --}}
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-slate-200 border-t-4 border-t-[#103080] bg-white transition-transform duration-200 lg:static lg:translate-x-0">
+               class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-slate-200/80 border-t-4 border-t-[#103080] bg-white transition-transform duration-200 lg:static lg:translate-x-0">
             <div>
                 <div class="flex h-16 items-center justify-between border-b border-slate-100 px-5">
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
                         <img src="{{ asset('images/logo_jobtrust.png') }}" alt="Logo JobTrust" class="h-8 w-auto">
-                        <span class="text-lg font-bold tracking-tight text-[#0A2463]">JobTrust</span>
+                        <span class="text-lg font-bold tracking-tight text-[#0B1F4B]">JobTrust</span>
                     </a>
                     <button type="button" @click="sidebarOpen = false"
                             class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
@@ -41,32 +41,32 @@
 
                 <nav class="space-y-1 px-3 py-2" aria-label="Menu Admin">
                     <a href="{{ route('admin.dashboard') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.dashboard') ? 'border-l-4 border-[#103080] bg-[#EEF4FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
-                        <x-icon name="layout-dashboard" class="size-4.5" />
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.dashboard') ? 'border-l-4 border-[#103080] bg-[#EFF6FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
+                        <x-icon name="layout-dashboard" class="size-5" />
                         <span>Dashboard</span>
                     </a>
 
                     <a href="{{ route('admin.akun.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.akun.*') ? 'border-l-4 border-[#103080] bg-[#EEF4FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
-                        <x-icon name="users" class="size-4.5" />
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.akun.*') ? 'border-l-4 border-[#103080] bg-[#EFF6FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
+                        <x-icon name="users" class="size-5" />
                         <span>Kelola Akun</span>
                     </a>
 
                     <a href="{{ route('admin.verifikasi-lowongan.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.verifikasi-lowongan.*') ? 'border-l-4 border-[#103080] bg-[#EEF4FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
-                        <x-icon name="clipboard-check" class="size-4.5" />
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.verifikasi-lowongan.*') ? 'border-l-4 border-[#103080] bg-[#EFF6FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
+                        <x-icon name="clipboard-check" class="size-5" />
                         <span>Tinjau Lowongan</span>
                     </a>
 
                     <a href="{{ route('admin.pengaduan.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.pengaduan.*') ? 'border-l-4 border-[#103080] bg-[#EEF4FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
-                        <x-icon name="flag" class="size-4.5" />
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.pengaduan.*') ? 'border-l-4 border-[#103080] bg-[#EFF6FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
+                        <x-icon name="flag" class="size-5" />
                         <span>Laporan Pengaduan</span>
                     </a>
 
                     <a href="{{ route('admin.log-sistem.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.log-sistem.*') ? 'border-l-4 border-[#103080] bg-[#EEF4FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0A2463]' }}">
-                        <x-icon name="file-text" class="size-4.5" />
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 {{ request()->routeIs('admin.log-sistem.*') ? 'border-l-4 border-[#103080] bg-[#EFF6FF] text-[#103080] rounded-l-none' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
+                        <x-icon name="file-text" class="size-5" />
                         <span>Log Sistem</span>
                     </a>
                 </nav>
@@ -77,7 +77,7 @@
                     @csrf
                     <button type="submit"
                             class="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-600 transition-colors duration-150 hover:bg-rose-50">
-                        <x-icon name="log-out" class="size-4.5" />
+                        <x-icon name="log-out" class="size-5" />
                         <span>Keluar</span>
                     </button>
                 </form>
@@ -85,36 +85,36 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+            <header class="jt-sticky-nav flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8" :class="scrolled ? 'shadow-sm' : ''">
                 <div class="flex min-w-0 items-center gap-3">
                     <button type="button" @click="sidebarOpen = true"
-                            class="flex size-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
+                            class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
                             aria-label="Buka menu">
                         <x-icon name="menu" class="size-5" />
                     </button>
 
                     <div class="flex min-w-0 items-center gap-2.5">
-                        <h1 class="truncate text-lg font-bold tracking-tight text-[#0A2463] sm:text-xl">@yield('page_title', 'Dashboard Platform')</h1>
+                        <h1 class="truncate text-lg font-bold tracking-tight text-[#0B1F4B] sm:text-xl">@yield('page_title', 'Dashboard Platform')</h1>
                         @hasSection('page_badge')
                             @yield('page_badge')
                         @else
-                            <span class="hidden rounded-full border border-[#103080]/25 bg-[#EEF4FF] px-2.5 py-0.5 text-xs font-semibold text-[#103080] sm:inline-flex">Platform Admin</span>
+                            <span class="hidden shrink-0 rounded-full border border-[#103080]/25 bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#103080] sm:inline-flex">Platform Admin</span>
                         @endif
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2.5">
+                <div class="flex shrink-0 items-center gap-2.5">
                     <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#103080] text-xs font-bold text-white">
                         {{ $initials }}
                     </div>
-                    <div class="hidden leading-tight sm:block">
-                        <p class="text-sm font-bold text-[#0A2463]">{{ $authUser?->name }}</p>
-                        <p class="text-xs text-slate-500">{{ $authUser?->email }}</p>
+                    <div class="hidden min-w-0 leading-tight sm:block">
+                        <p class="truncate text-sm font-bold text-[#0B1F4B]">{{ $authUser?->name }}</p>
+                        <p class="truncate text-xs text-slate-500">{{ $authUser?->email }}</p>
                     </div>
                 </div>
             </header>
 
-            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main class="jt-fade-in-up flex-1 px-4 py-6 sm:px-6 lg:px-8">
                 <x-flash-alert />
                 @yield('content')
             </main>

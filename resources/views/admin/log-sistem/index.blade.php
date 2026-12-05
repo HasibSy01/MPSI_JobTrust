@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', 'Log Sistem & Auto-Screening — JobTrust')
+@section('title', 'Log Sistem & Auto-Screening - JobTrust')
 @section('page_title', 'Log Sistem & Auto-Screening')
 
 @section('page_badge')
-    <span class="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 sm:inline-flex">Audit Trail</span>
+    <span class="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-700 sm:inline-flex">Audit Trail</span>
 @endsection
 
 @section('content')
     {{-- Filter Bar --}}
     <form method="GET" action="{{ route('admin.log-sistem.index') }}"
           class="jt-card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
             <select name="aksi"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#0060D0] focus:outline-none">
+                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors focus:border-[#1D63ED] focus:ring-4 focus:ring-blue-600/10 focus:outline-none">
                 <option value="">Semua Aktivitas</option>
                 @foreach ($aksiOptions as $aksi)
                     <option value="{{ $aksi }}" @selected(request('aksi') === $aksi)>{{ $aksi }}</option>
@@ -21,7 +21,7 @@
             </select>
 
             <select name="status_badge"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 focus:border-[#0060D0] focus:outline-none">
+                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors focus:border-[#1D63ED] focus:ring-4 focus:ring-blue-600/10 focus:outline-none">
                 <option value="">Semua Status</option>
                 @foreach ($statusOptions as $badge)
                     <option value="{{ $badge }}" @selected(request('status_badge') === $badge)>{{ $badge }}</option>
@@ -29,18 +29,21 @@
             </select>
 
             <input type="date" name="tanggal" value="{{ request('tanggal') }}"
-                   class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0060D0] focus:outline-none">
+                   class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition-colors focus:border-[#1D63ED] focus:ring-4 focus:ring-blue-600/10 focus:outline-none">
 
-            <div class="relative">
-                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                    <x-icon name="search" class="size-3.5" />
+            <div class="relative w-full min-w-0 sm:w-60">
+                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                    <x-icon name="search" class="size-4" />
                 </span>
                 <input type="text" name="q" value="{{ request('q') }}"
                        placeholder="Cari kandidat, lowongan, atau aktor..."
-                       class="jt-input w-56 bg-[#F8FAFC] py-2 pl-8 text-xs focus:bg-white">
+                       class="jt-input bg-[#F8FAFC] py-2 pl-9 text-xs focus:bg-white">
             </div>
 
-            <button type="submit" class="jt-btn-primary px-4 py-2 text-xs">Filter</button>
+            <button type="submit" class="jt-btn-primary px-4 py-2 text-xs">
+                <x-icon name="filter" class="size-4" />
+                <span>Filter</span>
+            </button>
             <a href="{{ route('admin.log-sistem.index') }}" class="jt-btn-secondary px-3 py-2 text-xs">Reset</a>
         </div>
 
@@ -62,11 +65,11 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($logs as $log)
-                        <tr class="transition-colors hover:bg-slate-50/70">
+                        <tr class="jt-table-row">
                             <td class="whitespace-nowrap px-5 py-3.5 text-xs text-slate-500">
                                 {{ $log->created_at?->translatedFormat('d M Y, H:i:s') }}
                             </td>
-                            <td class="px-4 py-3.5 text-xs font-bold text-[#0A2463]">{{ $log->aktor_modul }}</td>
+                            <td class="px-4 py-3.5 text-xs font-bold text-[#0B1F4B]">{{ $log->aktor_modul }}</td>
                             <td class="px-4 py-3.5 text-xs text-slate-700">
                                 <span>{{ $log->aktivitas_hasil }}</span>
                                 @if ($log->durasi_ms !== null && ! str_contains($log->aktivitas_hasil, 'ms') && ! str_contains($log->aktivitas_hasil, 'dtk'))

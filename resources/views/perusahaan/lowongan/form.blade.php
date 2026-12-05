@@ -10,11 +10,11 @@
 
 @extends('layouts.perusahaan')
 
-@section('title', ($isEdit ? 'Edit Lowongan' : 'Buat Lowongan Baru').' — JobTrust')
+@section('title', ($isEdit ? 'Edit Lowongan' : 'Buat Lowongan Baru').' - JobTrust')
 
 @section('topbar_left')
     <a href="{{ route('perusahaan.lowongan.index') }}" class="jt-btn-secondary px-3 py-1.5 text-xs">
-        <x-icon name="arrow-left" class="size-3.5" />
+        <x-icon name="arrow-left" class="size-4" />
         <span>Kembali</span>
     </a>
 @endsection
@@ -46,11 +46,11 @@
             @method('PUT')
         @endif
 
-        <div class="grid gap-6 lg:grid-cols-12">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {{-- Kolom Kiri: Informasi Lowongan --}}
-            <section class="jt-card p-6 lg:col-span-6">
+            <section class="jt-card min-w-0 p-6 lg:col-span-6">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <h2 class="text-base font-bold text-[#0A2463]">Informasi Lowongan</h2>
+                    <h2 class="text-base font-bold text-[#0B1F4B]">Informasi Lowongan</h2>
                     <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">Langkah 1 dari 2</span>
                 </div>
 
@@ -63,8 +63,8 @@
                                class="jt-input mt-1.5">
                     </div>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div class="min-w-0">
                             <label for="lokasi_kerja" class="block text-xs font-bold text-slate-700">Lokasi Kerja</label>
                             <input id="lokasi_kerja" name="lokasi_kerja" type="text" required
                                    value="{{ old('lokasi_kerja', $isEdit ? $lowongan->lokasi_kerja : '') }}"
@@ -72,7 +72,7 @@
                                    class="jt-input mt-1.5">
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <label for="batas_waktu" class="block text-xs font-bold text-slate-700">Batas Waktu Lamaran</label>
                             <input id="batas_waktu" name="batas_waktu" type="date" required
                                    value="{{ old('batas_waktu', $isEdit ? $lowongan->batas_waktu?->format('Y-m-d') : now()->addDays(30)->format('Y-m-d')) }}"
@@ -91,19 +91,19 @@
             </section>
 
             {{-- Kolom Kanan: Kriteria Wajib (Auto-Screening) --}}
-            <section class="flex flex-col justify-between rounded-2xl border-2 border-blue-200 bg-[#EFF5FF] p-6 lg:col-span-6">
+            <section class="flex min-w-0 flex-col justify-between rounded-2xl border-2 border-blue-200/80 bg-[#EFF6FF] p-6 shadow-sm lg:col-span-6">
                 <div>
                     <div class="flex items-center justify-between border-b border-blue-200/80 pb-4">
-                        <h2 class="flex items-center gap-2 text-base font-bold text-[#0A2463]">
-                            <x-icon name="sliders" class="size-4.5 text-[#0060D0]" />
+                        <h2 class="flex items-center gap-2 text-base font-bold text-[#0B1F4B]">
+                            <x-icon name="sliders" class="size-5 text-[#1D63ED]" />
                             <span>Kriteria Wajib (Auto-Screening)</span>
                         </h2>
                         <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">Seleksi Otomatis</span>
                     </div>
 
                     <div class="mt-5 space-y-5">
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            <div>
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div class="min-w-0">
                                 <label for="min_pendidikan" class="block text-xs font-bold text-slate-700">Minimum Pendidikan</label>
                                 <select id="min_pendidikan" name="min_pendidikan" required class="jt-input mt-1.5">
                                     @foreach (['SMA/SMK' => 'SMA / SMK', 'D3' => 'D3 / Diploma', 'S1' => 'S1 / Sarjana', 'S2' => 'S2 / Magister', 'S3' => 'S3 / Doktor'] as $val => $label)
@@ -112,7 +112,7 @@
                                 </select>
                             </div>
 
-                            <div>
+                            <div class="min-w-0">
                                 <label for="min_pengalaman_tahun" class="block text-xs font-bold text-slate-700">Min. Tahun Pengalaman</label>
                                 <input id="min_pengalaman_tahun" name="min_pengalaman_tahun" type="number" min="0" max="60" required
                                        value="{{ old('min_pengalaman_tahun', $kriteria?->min_pengalaman_tahun ?? 1) }}"
@@ -127,7 +127,7 @@
                             <div class="mt-2 rounded-xl border border-slate-200 bg-white p-3">
                                 <div class="flex flex-wrap gap-2" x-show="skills.length > 0">
                                     <template x-for="(skill, idx) in skills" :key="skill + '-' + idx">
-                                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#0060D0]">
+                                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-[#EFF6FF] px-2.5 py-1 text-xs font-bold text-[#103080]">
                                             <span x-text="skill"></span>
                                             <button type="button" @click="removeSkill(idx)"
                                                     class="rounded text-blue-500 hover:text-rose-600"
@@ -144,8 +144,8 @@
                                            @keydown.enter.prevent="addSkill()"
                                            placeholder="Tambahkan skill wajib lalu tekan Enter..."
                                            class="jt-input bg-[#F8FAFC] py-2 focus:bg-white">
-                                    <button type="button" @click="addSkill()" class="jt-btn-secondary shrink-0 px-3.5 py-2 text-xs text-[#0060D0]">
-                                        <x-icon name="plus" class="size-3.5" />
+                                    <button type="button" @click="addSkill()" class="jt-btn-secondary shrink-0 px-3.5 py-2 text-xs text-[#1D63ED]">
+                                        <x-icon name="plus" class="size-4" />
                                         <span>Tambah</span>
                                     </button>
                                 </div>
@@ -155,16 +155,16 @@
                         {{-- Live Preview Slider Batas Skor Minimal --}}
                         <div class="rounded-xl border border-slate-200 bg-white p-4">
                             <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <label for="batas_skor_minimal" class="text-xs font-bold text-[#0A2463]">Batas Skor Kecocokan Minimum</label>
+                                <div class="min-w-0">
+                                    <label for="batas_skor_minimal" class="text-xs font-bold text-[#0B1F4B]">Batas Skor Kecocokan Minimum</label>
                                     <p class="text-[11px] text-slate-500">Bobot: Skill 50% &bull; Pendidikan 25% &bull; Pengalaman 20% &bull; Domisili 5%</p>
                                 </div>
-                                <span class="rounded-lg bg-blue-50 px-2.5 py-1 text-lg font-bold text-[#0060D0]" x-text="minScore + '%'">{{ $initialScore }}%</span>
+                                <span class="shrink-0 rounded-lg bg-[#EFF6FF] px-2.5 py-1 text-lg font-bold text-[#1D63ED]" x-text="minScore + '%'">{{ $initialScore }}%</span>
                             </div>
 
                             <input id="batas_skor_minimal" name="batas_skor_minimal" type="range" min="0" max="100" step="1"
                                    x-model="minScore"
-                                   class="mt-3 h-2 w-full cursor-pointer appearance-none rounded-lg bg-blue-100 accent-[#0060D0]">
+                                   class="mt-3 h-2 w-full cursor-pointer appearance-none rounded-lg bg-blue-100 accent-[#1D63ED]">
 
                             <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
                                 <span>0% (Longgar)</span>

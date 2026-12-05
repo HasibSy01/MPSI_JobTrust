@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Daftar Akun — JobTrust')
+@section('title', 'Daftar Akun - JobTrust')
 @section('auth_headline', 'Rekrutmen Cepat, Kriteria Terstruktur')
 @section('auth_subheadline', 'Daftar sebagai Pencari Kerja untuk hasil seleksi instan, atau sebagai Perusahaan untuk menyaring kandidat terbaik secara otomatis.')
 
@@ -10,7 +10,7 @@
         Skor Kecocokan Otomatis
     </span>
     <span class="inline-flex items-center gap-1.5">
-        <x-icon name="eye" class="size-4 text-[#0060D0]" />
+        <x-icon name="eye" class="size-4 text-[#1D63ED]" />
         Alasan Seleksi Transparan
     </span>
 @endsection
@@ -24,7 +24,7 @@
 
 @section('content')
     <div x-data="{ role: @js($initialRole), showPassword: false, submitting: false }">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0A2463]">Daftar Akun JobTrust</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F4B]">Daftar Akun JobTrust</h1>
         <p class="mt-1 text-sm text-slate-600">Pilih peran akun Anda untuk memulai.</p>
 
         <div class="mt-4">
@@ -34,13 +34,13 @@
         {{-- Tab Switcher Peran --}}
         <div class="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
             <button type="button" @click="role = 'pencari_kerja'"
-                    :class="role === 'pencari_kerja' ? 'bg-white text-[#0060D0] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                    :class="role === 'pencari_kerja' ? 'bg-white text-[#103080] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
                     class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition-all duration-150">
                 <x-icon name="user" class="size-4" />
                 <span>Pencari Kerja</span>
             </button>
             <button type="button" @click="role = 'perusahaan'"
-                    :class="role === 'perusahaan' ? 'bg-white text-[#0060D0] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                    :class="role === 'perusahaan' ? 'bg-white text-[#103080] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
                     class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition-all duration-150">
                 <x-icon name="building" class="size-4" />
                 <span>Perusahaan</span>
@@ -61,8 +61,8 @@
                            class="jt-input mt-1.5">
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div class="min-w-0">
                         <label for="domisili" class="block text-sm font-semibold text-slate-700">Domisili</label>
                         <input id="domisili" name="domisili" type="text" value="{{ old('domisili') }}"
                                :disabled="role !== 'pencari_kerja'"
@@ -70,7 +70,7 @@
                                class="jt-input mt-1.5">
                     </div>
 
-                    <div>
+                    <div class="min-w-0">
                         <label for="pendidikan_terakhir" class="block text-sm font-semibold text-slate-700">Pendidikan Terakhir</label>
                         <select id="pendidikan_terakhir" name="pendidikan_terakhir"
                                 :disabled="role !== 'pencari_kerja'"
@@ -94,8 +94,8 @@
                            class="jt-input mt-1.5">
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div class="min-w-0">
                         <label for="bidang_industri" class="block text-sm font-semibold text-slate-700">Bidang Industri</label>
                         <input id="bidang_industri" name="bidang_industri" type="text" value="{{ old('bidang_industri') }}"
                                :required="role === 'perusahaan'" :disabled="role !== 'perusahaan'"
@@ -103,7 +103,7 @@
                                class="jt-input mt-1.5">
                     </div>
 
-                    <div>
+                    <div class="min-w-0">
                         <label for="email_kontak" class="block text-sm font-semibold text-slate-700">Email Kontak HR</label>
                         <input id="email_kontak" name="email_kontak" type="email" value="{{ old('email_kontak') }}"
                                :disabled="role !== 'perusahaan'"
@@ -138,8 +138,8 @@
                     <button type="button" @click="showPassword = !showPassword"
                             class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition-colors hover:text-slate-700"
                             aria-label="Tampilkan atau sembunyikan kata sandi">
-                        <span x-show="!showPassword"><x-icon name="eye" class="size-4.5" /></span>
-                        <span x-show="showPassword" x-cloak><x-icon name="eye-off" class="size-4.5" /></span>
+                        <span x-show="!showPassword"><x-icon name="eye" class="size-5" /></span>
+                        <span x-show="showPassword" x-cloak><x-icon name="eye-off" class="size-5" /></span>
                     </button>
                 </div>
                 <p class="mt-1 text-[11px] text-slate-500">Gunakan minimal 8 karakter agar akun aman.</p>
@@ -155,7 +155,7 @@
 
         <p class="mt-6 text-center text-sm text-slate-600">
             Sudah punya akun?
-            <a href="{{ route('login') }}" class="font-bold text-[#0060D0] hover:underline">Masuk di sini</a>
+            <a href="{{ route('login') }}" class="font-bold text-[#1D63ED] hover:underline">Masuk di sini</a>
         </p>
     </div>
 @endsection

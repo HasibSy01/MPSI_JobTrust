@@ -1,12 +1,12 @@
 @extends('layouts.auth')
 
-@section('title', 'Masuk — JobTrust')
+@section('title', 'Masuk - JobTrust')
 @section('auth_headline', 'Lamar Kerja Langsung, Terseleksi Otomatis')
 @section('auth_subheadline', 'Pantau skor kecocokan CV, status lamaran real-time, dan alasan hasil seleksi secara transparan dalam satu platform.')
 
 @section('auth_badges')
     <span class="inline-flex items-center gap-1.5">
-        <x-icon name="zap" class="size-4 text-[#0060D0]" />
+        <x-icon name="zap" class="size-4 text-[#1D63ED]" />
         Screening &lt;2 detik
     </span>
     <span class="inline-flex items-center gap-1.5">
@@ -16,7 +16,7 @@
 @endsection
 
 @section('content')
-    <h1 class="text-2xl font-bold tracking-tight text-[#0A2463]">Masuk ke JobTrust</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-[#0B1F4B]">Masuk ke JobTrust</h1>
     <p class="mt-1 text-sm text-slate-600">
         Masuk untuk memantau lamaran atau mengelola lowongan perusahaan.
     </p>
@@ -47,15 +47,15 @@
                 <button type="button" @click="showPassword = !showPassword"
                         class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition-colors hover:text-slate-700"
                         aria-label="Tampilkan atau sembunyikan kata sandi">
-                    <span x-show="!showPassword"><x-icon name="eye" class="size-4.5" /></span>
-                    <span x-show="showPassword" x-cloak><x-icon name="eye-off" class="size-4.5" /></span>
+                    <span x-show="!showPassword"><x-icon name="eye" class="size-5" /></span>
+                    <span x-show="showPassword" x-cloak><x-icon name="eye-off" class="size-5" /></span>
                 </button>
             </div>
         </div>
 
         <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
             <input type="checkbox" name="remember" value="1" @checked(old('remember'))
-                   class="size-4 rounded border-slate-300 text-[#0060D0] focus:ring-[#0060D0]">
+                   class="size-4 rounded border-slate-300 text-[#1D63ED] focus:ring-[#1D63ED]">
             <span>Ingat sesi saya</span>
         </label>
 
@@ -67,6 +67,6 @@
 
     <p class="mt-6 text-center text-sm text-slate-600">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-bold text-[#0060D0] hover:underline">Daftar sekarang</a>
+        <a href="{{ route('register') }}" class="font-bold text-[#1D63ED] hover:underline">Daftar sekarang</a>
     </p>
 @endsection
