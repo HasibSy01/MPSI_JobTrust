@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\LogSistemController as AdminLogSistemController;
 use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Admin\VerifikasiLowonganController as AdminVerifikasiLowonganController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Pelamar\CvController as PelamarCvController;
 use App\Http\Controllers\Pelamar\DashboardController as PelamarDashboardController;
 use App\Http\Controllers\Pelamar\LamaranController as PelamarLamaranController;
@@ -32,6 +33,11 @@ Route::middleware('guest')->group(function (): void {
 
     Route::get('/daftar', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
+
+    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-kata-sandi/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-kata-sandi', [PasswordResetController::class, 'reset'])->name('password.update');
 });
 
 Route::post('/keluar', [AuthController::class, 'logout'])

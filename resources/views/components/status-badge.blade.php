@@ -14,7 +14,7 @@
             'classes' => 'bg-amber-50 text-amber-700 border-amber-200',
             'dot' => 'bg-amber-500',
         ],
-        'Ditinjau Admin' => [
+        'Ditinjau Admin', 'Password Diubah' => [
             'classes' => 'bg-[#EFF6FF] text-[#103080] border-blue-200',
             'dot' => 'bg-[#103080]',
         ],
