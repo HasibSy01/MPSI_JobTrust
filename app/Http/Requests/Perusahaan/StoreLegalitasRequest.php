@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Perusahaan;
 
+use App\Services\PrivateFileService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class StoreLegalitasRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'jenis_dokumen' => ['required', 'string', Rule::in(['NIB', 'SIUP', 'NPWP', 'Lainnya'])],
+            'jenis_dokumen' => ['required', 'string', Rule::in(PrivateFileService::ALLOWED_JENIS_DOKUMEN)],
             'file' => [
                 'required',
                 'file',

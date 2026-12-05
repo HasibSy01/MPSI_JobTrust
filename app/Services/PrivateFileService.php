@@ -19,6 +19,8 @@ class PrivateFileService
 {
     public const MAX_FILE_SIZE_BYTES = 5242880; // 5 MB (5120 KB)
 
+    public const MAX_LOGO_SIZE_BYTES = 2097152; // 2 MB (2048 KB)
+
     /**
      * @var array<string, string>
      */
@@ -37,9 +39,26 @@ class PrivateFileService
     ];
 
     /**
+     * @var array<string, string>
+     */
+    public const ALLOWED_LOGO_MIMES = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+    ];
+
+    /**
      * @var list<string>
      */
-    public const ALLOWED_JENIS_DOKUMEN = ['NIB', 'SIUP', 'NPWP', 'Lainnya'];
+    public const ALLOWED_JENIS_DOKUMEN = [
+        'NIB',
+        'SIUP',
+        'NPWP',
+        'SK_KEMENKUMHAM',
+        'ID_CARD_HRD',
+        'KTP_OWNER',
+        'BUKTI_USAHA',
+        'Lainnya',
+    ];
 
     /**
      * @var list<string>
@@ -80,6 +99,30 @@ class PrivateFileService
                 'tgl_unggah' => now(),
             ]);
         });
+    }
+
+    public function storeLogo(UploadedFile $file, string $field = 'logo'): string
+    {
+        $mime = $this->resolveAndValidateFile(
+            $file,
+            self::ALLOWED_LOGO_MIMES,
+            $field,
+            'Logo / foto usaha wajib berformat JPG atau PNG.',
+            self::MAX_LOGO_SIZE_BYTES,
+            'Ukuran logo maksimal adalah 2 MB.',
+        );
+
+        $extension = self::ALLOWED_LOGO_MIMES[$mime];
+        $storedName = Str::uuid()->toString().'.'.$extension;
+        $storedPath = Storage::disk('public')->putFileAs('logos', $file, $storedName);
+
+        if ($storedPath === false) {
+            throw ValidationException::withMessages([
+                $field => 'Gagal menyimpan logo usaha.',
+            ]);
+        }
+
+        return $storedPath;
     }
 
     public function storeLegalitas(Perusahaan $perusahaan, UploadedFile $file, string $jenisDokumen): DokumenPerusahaan
@@ -210,11 +253,13 @@ class PrivateFileService
         array $allowedMimes,
         string $field,
         string $mimeErrorMessage,
+        int $maxBytes = self::MAX_FILE_SIZE_BYTES,
+        string $sizeErrorMessage = 'Ukuran berkas maksimal adalah 5 MB.',
     ): string {
         $size = (int) $file->getSize();
-        if ($size <= 0 || $size > self::MAX_FILE_SIZE_BYTES) {
+        if ($size <= 0 || $size > $maxBytes) {
             throw ValidationException::withMessages([
-                $field => 'Ukuran berkas maksimal adalah 5 MB.',
+                $field => $sizeErrorMessage,
             ]);
         }
 

@@ -81,7 +81,7 @@
 
         {{-- Panel Kanan: Form Auth --}}
         <div class="flex flex-col items-center justify-center px-4 py-10 sm:px-8 lg:col-span-7">
-            <div class="mb-6 flex w-full max-w-md items-center justify-between lg:hidden">
+            <div class="mb-6 flex w-full @yield('auth_max_width', 'max-w-md') items-center justify-between lg:hidden">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
                     <img src="{{ asset('images/logo_jobtrust.png') }}" alt="Logo JobTrust" class="h-8 w-auto">
                     <span class="text-lg font-bold text-[#0B1F4B]">JobTrust</span>
@@ -89,7 +89,7 @@
                 <a href="{{ route('public.lowongan.index') }}" class="text-xs font-semibold text-[#1D63ED]">Cari Lowongan</a>
             </div>
 
-            <div class="jt-fade-in-up w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm sm:p-8">
+            <div class="jt-fade-in-up w-full @yield('auth_max_width', 'max-w-md') rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm sm:p-8">
                 @yield('content')
             </div>
 

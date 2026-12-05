@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicLowonganController::class, 'home'])->name('home');
 Route::get('/lowongan', [PublicLowonganController::class, 'index'])->name('public.lowongan.index');
 Route::get('/lowongan/{lowongan}', [PublicLowonganController::class, 'show'])->name('public.lowongan.show');
+Route::get('/media/logo/{perusahaan}', [PrivateFileController::class, 'showLogo'])->name('public.perusahaan.logo');
 
 // Autentikasi
 Route::middleware('guest')->group(function (): void {

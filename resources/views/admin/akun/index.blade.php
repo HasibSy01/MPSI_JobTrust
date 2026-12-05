@@ -3,6 +3,19 @@
 @section('title', 'Kelola Akun - JobTrust')
 @section('page_title', 'Kelola Akun')
 
+@php
+    $docLabels = [
+        'SK_KEMENKUMHAM' => 'NIB / SK Kemenkumham',
+        'ID_CARD_HRD' => 'ID Card HRD / Surat Tugas',
+        'KTP_OWNER' => 'KTP Pemilik',
+        'BUKTI_USAHA' => 'Bukti Usaha',
+        'NIB' => 'NIB',
+        'SIUP' => 'SIUP',
+        'NPWP' => 'NPWP',
+        'Lainnya' => 'Lainnya',
+    ];
+@endphp
+
 @section('content')
     {{-- Filter Bar --}}
     <form method="GET" action="{{ route('admin.akun.index') }}"
@@ -18,7 +31,7 @@
             </div>
 
             <div class="inline-flex flex-wrap rounded-xl border border-slate-200 bg-[#F8FAFC] p-1 text-xs font-bold">
-                @foreach (['' => 'Semua', 'pencari_kerja' => 'Pencari Kerja', 'perusahaan' => 'Perusahaan'] as $roleVal => $roleLabel)
+                @foreach (['' => 'Semua', 'pencari_kerja' => 'Pencari Kerja', 'perusahaan' => 'Perusahaan / UMKM'] as $roleVal => $roleLabel)
                     <a href="{{ route('admin.akun.index', array_filter(['role' => $roleVal, 'status' => request('status'), 'q' => request('q')], fn ($v) => $v !== null && $v !== '')) }}"
                        class="rounded-lg px-3 py-1.5 transition-all duration-150 {{ request('role', '') === $roleVal ? 'bg-[#1D63ED] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B1F4B]' }}">
                         {{ $roleLabel }}
@@ -49,11 +62,11 @@
             <table class="min-w-full divide-y divide-slate-100 text-left text-sm">
                 <thead class="bg-[#F8FAFC] text-xs font-bold text-slate-500">
                     <tr>
-                        <th class="px-5 py-3.5">Nama</th>
-                        <th class="px-4 py-3.5">Email</th>
-                        <th class="px-4 py-3.5">Peran</th>
+                        <th class="px-5 py-3.5">Nama &amp; Identitas</th>
+                        <th class="px-4 py-3.5">Kontak &amp; Wilayah Sulawesi</th>
+                        <th class="px-4 py-3.5">Peran &amp; Tipe</th>
                         <th class="px-4 py-3.5">Tanggal Daftar</th>
-                        <th class="px-4 py-3.5">Status &amp; Legalitas</th>
+                        <th class="px-4 py-3.5">Status &amp; Legalitas (Privat)</th>
                         <th class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -64,7 +77,7 @@
                             $init = strtoupper(substr($words[0] ?? 'U', 0, 1).(isset($words[1]) ? substr($words[1], 0, 1) : substr($words[0] ?? 'S', 1, 1)));
                             $roleLabel = match ($account->role) {
                                 'admin' => 'Admin',
-                                'perusahaan' => 'Perusahaan',
+                                'perusahaan' => 'Penyedia Kerja',
                                 default => 'Pencari Kerja',
                             };
                             $roleBadge = match ($account->role) {
@@ -73,39 +86,100 @@
                                 default => 'border-blue-200 bg-blue-50 text-[#1D63ED]',
                             };
                             $isSelf = $account->id === auth()->id();
+                            $company = $account->perusahaan;
+                            $logoUrl = $company?->logoUrl();
                         @endphp
                         <tr class="jt-table-row">
                             <td class="px-5 py-3.5">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold {{ $account->aktif ? 'border-blue-200 bg-[#EFF6FF] text-[#1D63ED]' : 'border-rose-200 bg-rose-50 text-rose-600' }}">
-                                        {{ $init }}
-                                    </span>
-                                    <span class="truncate font-bold text-[#0B1F4B]">{{ $account->name }}</span>
+                                    @if ($logoUrl)
+                                        <img src="{{ $logoUrl }}" alt="Logo {{ $account->name }}"
+                                             class="size-9 shrink-0 rounded-xl border border-slate-200 object-cover">
+                                    @else
+                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold {{ $account->aktif ? 'border-blue-200 bg-[#EFF6FF] text-[#1D63ED]' : 'border-rose-200 bg-rose-50 text-rose-600' }}">
+                                            {{ $init }}
+                                        </span>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="truncate font-bold text-[#0B1F4B]">{{ $account->name }}</p>
+                                        <p class="truncate text-xs text-slate-500">{{ $account->email }}</p>
+                                        @if ($company && $company->nama_pic)
+                                            <p class="mt-0.5 truncate text-[11px] text-slate-600">
+                                                PIC: <span class="font-semibold">{{ $company->nama_pic }}</span>
+                                                @if ($company->jabatan_pic)
+                                                    ({{ $company->jabatan_pic }})
+                                                @endif
+                                            </p>
+                                        @endif
+                                    </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-3.5 text-xs text-slate-600">{{ $account->email }}</td>
+                            <td class="px-4 py-3.5 text-xs text-slate-600">
+                                @if ($company)
+                                    @if ($company->no_whatsapp)
+                                        <p class="font-semibold text-[#0B1F4B]">WA: {{ $company->no_whatsapp }}</p>
+                                    @endif
+                                    @if ($company->kabupaten_kota || $company->provinsi)
+                                        <p class="mt-0.5 text-slate-600">{{ collect([$company->kabupaten_kota, $company->provinsi])->filter()->implode(', ') }}</p>
+                                    @else
+                                        <p class="text-slate-500">{{ $company->email_kontak }}</p>
+                                    @endif
+                                    @if ($company->google_maps_url)
+                                        <a href="{{ $company->google_maps_url }}" target="_blank" rel="noopener noreferrer"
+                                           class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#1D63ED] hover:underline">
+                                            <x-icon name="map-pin" class="size-3.5" />
+                                            <span>Lihat Peta</span>
+                                            <x-icon name="external-link" class="size-3" />
+                                        </a>
+                                    @endif
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3.5">
-                                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $roleBadge }}">
-                                    {{ $roleLabel }}
-                                </span>
+                                <div class="flex flex-col items-start gap-1">
+                                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $roleBadge }}">
+                                        {{ $roleLabel }}
+                                    </span>
+                                    @if ($company)
+                                        <span class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $company->isUmkm() ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-blue-200 bg-[#EFF6FF] text-[#103080]' }}">
+                                            <x-icon :name="$company->isUmkm() ? 'store' : 'building'" class="size-3" />
+                                            <span>{{ $company->isUmkm() ? 'UMKM' : 'Perusahaan/Instansi' }}</span>
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">{{ $account->created_at?->translatedFormat('d M Y') }}</td>
                             <td class="px-4 py-3.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <x-status-badge :status="$account->aktif ? 'Aktif' : 'Dinonaktifkan'" />
 
-                                    @if ($account->perusahaan)
-                                        <x-status-badge :status="$account->perusahaan->status_verifikasi" />
+                                    @if ($company)
+                                        <x-status-badge :status="$company->status_verifikasi" />
                                     @endif
                                 </div>
 
-                                @if ($account->perusahaan && $account->perusahaan->dokumenPerusahaans->isNotEmpty())
+                                @if ($company && ($company->nib || $company->npwp || $company->bentuk_badan_usaha))
+                                    <p class="mt-1.5 text-[11px] text-slate-600">
+                                        @if ($company->bentuk_badan_usaha)
+                                            <span class="font-semibold">{{ $company->bentuk_badan_usaha }}</span>
+                                        @endif
+                                        @if ($company->nib)
+                                            &bull; NIB: {{ $company->nib }}
+                                        @endif
+                                        @if ($company->npwp)
+                                            &bull; NPWP: {{ $company->npwp }}
+                                        @endif
+                                    </p>
+                                @endif
+
+                                @if ($company && $company->dokumenPerusahaans->isNotEmpty())
                                     <div class="mt-1.5 flex flex-wrap gap-1.5">
-                                        @foreach ($account->perusahaan->dokumenPerusahaans as $dok)
+                                        @foreach ($company->dokumenPerusahaans as $dok)
                                             <a href="{{ route('berkas.legalitas.download', $dok) }}"
                                                class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-bold text-[#1D63ED] transition-colors hover:bg-[#EFF6FF]">
                                                 <x-icon name="download" class="size-3.5" />
-                                                <span>{{ $dok->jenis_dokumen }}</span>
+                                                <span>{{ $docLabels[$dok->jenis_dokumen] ?? $dok->jenis_dokumen }}</span>
                                             </a>
                                         @endforeach
                                     </div>
@@ -113,9 +187,9 @@
                             </td>
                             <td class="px-5 py-3.5 text-right">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                    @if ($account->perusahaan)
-                                        @if ($account->perusahaan->status_verifikasi !== 'Terverifikasi')
-                                            <form method="POST" action="{{ route('admin.perusahaan.verifikasi', $account->perusahaan) }}">
+                                    @if ($company)
+                                        @if ($company->status_verifikasi !== 'Terverifikasi')
+                                            <form method="POST" action="{{ route('admin.perusahaan.verifikasi', $company) }}">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status_verifikasi" value="Terverifikasi">
@@ -126,8 +200,8 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        @if ($account->perusahaan->status_verifikasi !== 'Ditolak')
-                                            <form method="POST" action="{{ route('admin.perusahaan.verifikasi', $account->perusahaan) }}">
+                                        @if ($company->status_verifikasi !== 'Ditolak')
+                                            <form method="POST" action="{{ route('admin.perusahaan.verifikasi', $company) }}">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status_verifikasi" value="Ditolak">
