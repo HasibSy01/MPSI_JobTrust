@@ -25,6 +25,7 @@
 
 @section('content')
     <div x-data="{ openApplyModal: @js($errors->has('lamaran') || $errors->has('cv_id') || $errors->has('surat_pengantar')), openReportModal: @js($errors->has('alasan')), selectedCv: @js((string) $selectedCvId), applying: false, reporting: false }"
+         x-effect="document.body.classList.toggle('overflow-hidden', openApplyModal || openReportModal)"
          class="{{ $isPelamar ? '' : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8' }}">
 
         @unless ($isPelamar)
@@ -375,169 +376,204 @@
             </div>
         </div>
 
-        {{-- Modal Kirim Lamaran (Fade + Scale) --}}
+        {{-- Modal Kirim Lamaran (Teleport ke body agar bebas stacking context) --}}
         @if ($isPelamar && ! $existingLamaran && $lowongan->status === 'Terpublikasi')
-            <div x-show="openApplyModal" x-cloak
-                 x-transition:enter="transition ease-out duration-200"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 x-transition:leave="transition ease-in duration-150"
-                 x-transition:leave-start="opacity-100"
-                 x-transition:leave-end="opacity-0"
-                 class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
-                 @keydown.escape.window="openApplyModal = false">
-                <div @click.outside="openApplyModal = false"
+            <template x-teleport="body">
+                <div x-show="openApplyModal" x-cloak
                      x-transition:enter="transition ease-out duration-200"
-                     x-transition:enter-start="opacity-0 scale-95"
-                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
                      x-transition:leave="transition ease-in duration-150"
-                     x-transition:leave-start="opacity-100 scale-100"
-                     x-transition:leave-end="opacity-0 scale-95"
-                     class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                        <div class="min-w-0">
-                            <h3 class="text-lg font-bold text-[#0B1F4B]">Kirim Lamaran</h3>
-                            <p class="mt-0.5 text-xs text-slate-500">Lamaran akan langsung diseleksi oleh sistem auto-screening.</p>
-                        </div>
-                        <button type="button" @click="openApplyModal = false"
-                                class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-                                aria-label="Tutup modal">
-                            <x-icon name="x" class="size-4" />
-                        </button>
-                    </div>
-
-                    <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
-                        <div class="flex min-w-0 items-center gap-3">
-                            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-xs font-bold text-[#1D63ED]">
-                                {{ $companyInit }}
-                            </div>
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-bold text-[#0B1F4B]">{{ $lowongan->judul }}</p>
-                                <p class="truncate text-xs text-slate-500">{{ $company->nama_perusahaan }} &bull; {{ $lowongan->lokasi_kerja }}</p>
-                            </div>
-                        </div>
-                        <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                            Skor Min. {{ (int) round($lowongan->kriteria->batas_skor_minimal ?? 75) }}%
-                        </span>
-                    </div>
-
-                    <form method="POST" action="{{ route('pelamar.lamaran.store', $lowongan) }}" @submit="applying = true" class="mt-5 space-y-4">
-                        @csrf
-
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <label class="text-xs font-bold text-slate-700">Pilih CV untuk Auto-Screening</label>
-                                <a href="{{ route('pelamar.profil.show') }}" class="text-xs font-bold text-[#1D63ED] hover:underline">+ Unggah CV Baru</a>
-                            </div>
-
-                            @if ($pelamarCvs->isEmpty())
-                                <div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-                                    Anda belum memiliki berkas CV. Silakan unggah CV PDF/DOCX terlebih dahulu di halaman
-                                    <a href="{{ route('pelamar.profil.show') }}" class="font-bold underline">Profil &amp; CV</a>.
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="fixed inset-0 z-[100] overflow-y-auto bg-slate-900/50 backdrop-blur-[2px]"
+                     @keydown.escape.window="openApplyModal = false"
+                     @click.self="openApplyModal = false"
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="modal_apply_title">
+                    <div class="flex min-h-full items-center justify-center p-4 sm:p-6" @click.self="openApplyModal = false">
+                        <div @click.stop
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 scale-95"
+                             x-transition:enter-end="opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                            {{-- Header Modal --}}
+                            <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-6 py-4">
+                                <div class="min-w-0">
+                                    <h3 id="modal_apply_title" class="text-lg font-bold text-[#0B1F4B]">Kirim Lamaran</h3>
+                                    <p class="mt-0.5 text-xs text-slate-500">Lamaran akan langsung diseleksi oleh sistem auto-screening.</p>
                                 </div>
-                            @else
-                                <div class="mt-2 space-y-2">
-                                    @foreach ($pelamarCvs as $cv)
-                                        <label :class="selectedCv == '{{ $cv->id }}' ? 'border-[#1D63ED] bg-[#EFF6FF]/60 ring-2 ring-blue-600/15' : 'border-slate-200 bg-white hover:bg-slate-50'"
-                                               class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 transition-all">
-                                            <div class="flex min-w-0 items-center gap-3">
-                                                <input type="radio" name="cv_id" value="{{ $cv->id }}"
-                                                       x-model="selectedCv"
-                                                       class="size-4 border-slate-300 text-[#1D63ED] focus:ring-[#1D63ED]">
-                                                <div class="min-w-0">
-                                                    <p class="truncate text-sm font-bold text-[#0B1F4B]">{{ $cv->nama_file }}</p>
-                                                    <p class="text-xs text-slate-500">
-                                                        {{ number_format(max($cv->ukuran_byte / 1048576, 0.01), 2) }} MB &bull; Diunggah {{ $cv->tgl_unggah?->translatedFormat('d M Y') }}
-                                                    </p>
+                                <button type="button" @click="openApplyModal = false"
+                                        class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
+                                        aria-label="Tutup modal">
+                                    <x-icon name="x" class="size-4" />
+                                </button>
+                            </div>
+
+                            <form method="POST" action="{{ route('pelamar.lamaran.store', $lowongan) }}" @submit="applying = true"
+                                  class="flex min-h-0 flex-1 flex-col">
+                                @csrf
+
+                                {{-- Body Modal (Scrollable Aman di Layar Laptop) --}}
+                                <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+                                    <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                                        <div class="flex min-w-0 items-center gap-3">
+                                            @if ($logoUrl)
+                                                <img src="{{ $logoUrl }}" alt="Logo {{ $company->nama_perusahaan }}"
+                                                     class="size-10 shrink-0 rounded-xl border border-slate-200 bg-white object-cover">
+                                            @else
+                                                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-xs font-bold text-[#1D63ED]">
+                                                    {{ $companyInit }}
                                                 </div>
-                                            </div>
-                                            @if ($cv->is_aktif)
-                                                <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Aktif</span>
                                             @endif
-                                        </label>
-                                    @endforeach
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-bold text-[#0B1F4B]">{{ $lowongan->judul }}</p>
+                                                <p class="truncate text-xs text-slate-500">{{ $company->nama_perusahaan }} &bull; {{ $lowongan->lokasi_kerja }}</p>
+                                            </div>
+                                        </div>
+                                        <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                                            Skor Min. {{ (int) round($lowongan->kriteria->batas_skor_minimal ?? 75) }}%
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="text-xs font-bold text-slate-700">Pilih CV untuk Auto-Screening</label>
+                                            <a href="{{ route('pelamar.profil.show') }}" class="text-xs font-bold text-[#1D63ED] hover:underline">+ Unggah CV Baru</a>
+                                        </div>
+
+                                        @if ($pelamarCvs->isEmpty())
+                                            <div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                                                Anda belum memiliki berkas CV. Silakan unggah CV PDF/DOCX terlebih dahulu di halaman
+                                                <a href="{{ route('pelamar.profil.show') }}" class="font-bold underline">Profil &amp; CV</a>.
+                                            </div>
+                                        @else
+                                            <div class="mt-2 space-y-2">
+                                                @foreach ($pelamarCvs as $cv)
+                                                    @php
+                                                        $isPdf = str_contains(strtolower((string) $cv->mime_type), 'pdf') || str_ends_with(strtolower((string) $cv->nama_file), '.pdf');
+                                                    @endphp
+                                                    <label :class="selectedCv == '{{ $cv->id }}' ? 'border-[#1D63ED] bg-[#EFF6FF]/60 ring-2 ring-blue-600/15' : 'border-slate-200 bg-white hover:bg-slate-50'"
+                                                           class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 transition-all">
+                                                        <div class="flex min-w-0 items-center gap-3">
+                                                            <input type="radio" name="cv_id" value="{{ $cv->id }}"
+                                                                   x-model="selectedCv"
+                                                                   class="size-4 shrink-0 border-slate-300 text-[#1D63ED] focus:ring-[#1D63ED]">
+                                                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border {{ $isPdf ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-blue-200 bg-[#EFF6FF] text-[#1D63ED]' }}">
+                                                                <x-icon name="file-text" class="size-4" />
+                                                            </span>
+                                                            <div class="min-w-0">
+                                                                <p class="truncate text-sm font-bold text-[#0B1F4B]">{{ $cv->nama_file }}</p>
+                                                                <p class="truncate text-xs text-slate-500">
+                                                                    {{ number_format(max($cv->ukuran_byte / 1048576, 0.01), 2) }} MB &bull; Diunggah {{ $cv->tgl_unggah?->translatedFormat('d M Y') }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        @if ($cv->is_aktif)
+                                                            <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Aktif</span>
+                                                        @endif
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div>
+                                        <label for="surat_pengantar" class="block text-xs font-bold text-slate-700">Surat Pengantar Singkat (Opsional)</label>
+                                        <textarea id="surat_pengantar" name="surat_pengantar" rows="3"
+                                                  placeholder="Ceritakan secara singkat pengalaman relevan Anda untuk posisi ini..."
+                                                  class="jt-input mt-1.5">{{ old('surat_pengantar') }}</textarea>
+                                    </div>
+
+                                    <div class="flex items-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] px-3.5 py-2.5 text-xs font-semibold text-[#103080]">
+                                        <x-icon name="zap" class="size-4 shrink-0 text-[#1D63ED]" />
+                                        <span>Hasil skor kecocokan dan status seleksi akan muncul dalam &lt;2 detik.</span>
+                                    </div>
                                 </div>
-                            @endif
-                        </div>
 
-                        <div>
-                            <label for="surat_pengantar" class="block text-xs font-bold text-slate-700">Surat Pengantar Singkat (Opsional)</label>
-                            <textarea id="surat_pengantar" name="surat_pengantar" rows="3"
-                                      placeholder="Ceritakan secara singkat pengalaman relevan Anda untuk posisi ini..."
-                                      class="jt-input mt-1.5">{{ old('surat_pengantar') }}</textarea>
+                                {{-- Footer Modal --}}
+                                <div class="flex shrink-0 items-center justify-end gap-3 rounded-b-2xl border-t border-slate-200 bg-slate-50/70 px-6 py-4">
+                                    <button type="button" @click="openApplyModal = false" class="jt-btn-secondary">
+                                        Batal
+                                    </button>
+                                    <button type="submit" :disabled="{{ $pelamarCvs->isEmpty() ? 'true' : 'applying' }}" class="jt-btn-primary px-5">
+                                        <span x-show="applying" x-cloak class="animate-spin"><x-icon name="loader" class="size-4" /></span>
+                                        <span x-text="applying ? 'Menyeleksi CV...' : 'Kirim Lamaran'">Kirim Lamaran</span>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
-
-                        <div class="flex items-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] px-3.5 py-2.5 text-xs font-semibold text-[#103080]">
-                            <x-icon name="zap" class="size-4 text-[#1D63ED]" />
-                            <span>Hasil skor kecocokan dan status seleksi akan muncul dalam &lt;2 detik.</span>
-                        </div>
-
-                        <div class="flex items-center justify-end gap-2.5 pt-2">
-                            <button type="button" @click="openApplyModal = false" class="jt-btn-secondary">
-                                Batal
-                            </button>
-                            <button type="submit" @disabled($pelamarCvs->isEmpty()) :disabled="applying" class="jt-btn-primary px-5">
-                                <span x-show="applying" x-cloak class="animate-spin"><x-icon name="loader" class="size-4" /></span>
-                                <span x-text="applying ? 'Menyeleksi CV...' : 'Kirim Lamaran'">Kirim Lamaran</span>
-                            </button>
-                        </div>
-                    </form>
+                    </div>
                 </div>
-            </div>
+            </template>
         @endif
 
-        {{-- Modal Laporkan Lowongan --}}
+        {{-- Modal Laporkan Lowongan (Teleport ke body agar bebas stacking context) --}}
         @if ($isPelamar)
-            <div x-show="openReportModal" x-cloak
-                 x-transition:enter="transition ease-out duration-200"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 x-transition:leave="transition ease-in duration-150"
-                 x-transition:leave-start="opacity-100"
-                 x-transition:leave-end="opacity-0"
-                 class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
-                 @keydown.escape.window="openReportModal = false">
-                <div @click.outside="openReportModal = false"
+            <template x-teleport="body">
+                <div x-show="openReportModal" x-cloak
                      x-transition:enter="transition ease-out duration-200"
-                     x-transition:enter-start="opacity-0 scale-95"
-                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
                      x-transition:leave="transition ease-in duration-150"
-                     x-transition:leave-start="opacity-100 scale-100"
-                     x-transition:leave-end="opacity-0 scale-95"
-                     class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div class="min-w-0">
-                            <h3 class="text-lg font-bold text-[#0B1F4B]">Laporkan Lowongan</h3>
-                            <p class="mt-0.5 text-xs text-slate-500">Laporan Anda akan ditindaklanjuti oleh Admin Platform.</p>
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="fixed inset-0 z-[100] overflow-y-auto bg-slate-900/50 backdrop-blur-[2px]"
+                     @keydown.escape.window="openReportModal = false"
+                     @click.self="openReportModal = false"
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="modal_report_title">
+                    <div class="flex min-h-full items-center justify-center p-4 sm:p-6" @click.self="openReportModal = false">
+                        <div @click.stop
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 scale-95"
+                             x-transition:enter-end="opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             class="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                            <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-6 py-4">
+                                <div class="min-w-0">
+                                    <h3 id="modal_report_title" class="text-lg font-bold text-[#0B1F4B]">Laporkan Lowongan</h3>
+                                    <p class="mt-0.5 text-xs text-slate-500">Laporan Anda akan ditindaklanjuti oleh Admin Platform.</p>
+                                </div>
+                                <button type="button" @click="openReportModal = false"
+                                        class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
+                                        aria-label="Tutup modal">
+                                    <x-icon name="x" class="size-4" />
+                                </button>
+                            </div>
+
+                            <form method="POST" action="{{ route('pelamar.pengaduan.store', $lowongan) }}" @submit="reporting = true"
+                                  class="flex min-h-0 flex-1 flex-col">
+                                @csrf
+
+                                <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                                    <label for="alasan_lapor" class="block text-xs font-bold text-slate-700">Alasan Pengaduan (min. 10 karakter)</label>
+                                    <textarea id="alasan_lapor" name="alasan" rows="4" required minlength="10"
+                                              placeholder="Jelaskan indikasi pelanggaran, pungutan biaya, atau ketidaksesuaian informasi lowongan..."
+                                              class="jt-input mt-1.5">{{ old('alasan') }}</textarea>
+                                </div>
+
+                                <div class="flex shrink-0 items-center justify-end gap-3 rounded-b-2xl border-t border-slate-200 bg-slate-50/70 px-6 py-4">
+                                    <button type="button" @click="openReportModal = false" class="jt-btn-secondary">
+                                        Batal
+                                    </button>
+                                    <button type="submit" :disabled="reporting" class="jt-btn-danger">
+                                        <span x-show="reporting" x-cloak class="animate-spin"><x-icon name="loader" class="size-4" /></span>
+                                        <span x-text="reporting ? 'Mengirim...' : 'Kirim Laporan'">Kirim Laporan</span>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
-                        <button type="button" @click="openReportModal = false"
-                                class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-                                aria-label="Tutup modal">
-                            <x-icon name="x" class="size-4" />
-                        </button>
                     </div>
-
-                    <form method="POST" action="{{ route('pelamar.pengaduan.store', $lowongan) }}" @submit="reporting = true" class="mt-4 space-y-4">
-                        @csrf
-                        <div>
-                            <label for="alasan_lapor" class="block text-xs font-bold text-slate-700">Alasan Pengaduan (min. 10 karakter)</label>
-                            <textarea id="alasan_lapor" name="alasan" rows="4" required minlength="10"
-                                      placeholder="Jelaskan indikasi pelanggaran, pungutan biaya, atau ketidaksesuaian informasi lowongan..."
-                                      class="jt-input mt-1.5">{{ old('alasan') }}</textarea>
-                        </div>
-
-                        <div class="flex items-center justify-end gap-2.5">
-                            <button type="button" @click="openReportModal = false" class="jt-btn-secondary">
-                                Batal
-                            </button>
-                            <button type="submit" :disabled="reporting" class="jt-btn-danger">
-                                <span x-show="reporting" x-cloak class="animate-spin"><x-icon name="loader" class="size-4" /></span>
-                                <span x-text="reporting ? 'Mengirim...' : 'Kirim Laporan'">Kirim Laporan</span>
-                            </button>
-                        </div>
-                    </form>
                 </div>
-            </div>
+            </template>
         @endif
     </div>
 @endsection
