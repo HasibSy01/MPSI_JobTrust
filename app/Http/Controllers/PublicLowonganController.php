@@ -15,16 +15,35 @@ class PublicLowonganController extends Controller
 {
     public function home(): View
     {
-        $lowonganTerbaru = Lowongan::query()
-            ->with(['perusahaan', 'kriteria'])
+        $publishedQuery = Lowongan::query()
             ->where('status', 'Terpublikasi')
-            ->whereDate('batas_waktu', '>=', now()->toDateString())
+            ->whereDate('batas_waktu', '>=', now()->toDateString());
+
+        $lowonganTerbaru = (clone $publishedQuery)
+            ->with(['perusahaan', 'kriteria'])
             ->latest()
             ->take(6)
             ->get();
 
+        $popularSkills = $lowonganTerbaru
+            ->flatMap(fn (Lowongan $l) => (array) ($l->kriteria?->skill_wajib ?? []))
+            ->map(fn ($s) => trim((string) $s))
+            ->filter(fn (string $s) => $s !== '')
+            ->unique(fn (string $s) => mb_strtolower($s))
+            ->take(8)
+            ->values();
+
+        if ($popularSkills->isEmpty()) {
+            $popularSkills = collect(['Go', 'Laravel', 'PostgreSQL', 'REST API', 'React', 'Docker']);
+        }
+
         return view('welcome', [
             'lowonganTerbaru' => $lowonganTerbaru,
+            'popularSkills' => $popularSkills,
+            'platformStats' => [
+                'lowongan_aktif' => (clone $publishedQuery)->count(),
+                'perusahaan_terverifikasi' => \App\Models\Perusahaan::query()->where('status_verifikasi', 'Terverifikasi')->count(),
+            ],
         ]);
     }
 

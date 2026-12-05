@@ -3,71 +3,72 @@
 @section('title', 'JobTrust — Lamar Kerja Langsung, Terseleksi Otomatis')
 
 @section('content')
-    {{-- Hero Section (Desain/Landing Pages.png) --}}
-    <section class="border-b border-slate-200/70 bg-gradient-to-b from-white to-[#F8FAFC]">
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+    {{-- Hero Section (Solid Bright Palette, Zero Gradient) --}}
+    <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
             <div class="lg:col-span-7">
-                <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-[#0A2463] sm:text-5xl">
+                <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-[#EFF5FF] px-3 py-1 text-xs font-semibold text-[#0060D0]">
+                    <x-icon name="shield-check" class="size-3.5" />
+                    <span>Platform Rekrutmen Terverifikasi &amp; Transparan</span>
+                </div>
+
+                <h1 class="mt-4 text-4xl font-bold leading-tight tracking-tight text-[#0A2463] sm:text-5xl">
                     Lamar Kerja Langsung,<br>
                     Terseleksi Otomatis
                 </h1>
 
                 <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
-                    Kirim lamaran langsung di sistem kami. Pelamar yang memenuhi syarat diteruskan ke perusahaan beserta skor kecocokan, sedangkan yang belum sesuai mendapat alasan penolakan yang jelas.
+                    Kirim lamaran langsung di sistem kami tanpa email eksternal. Pelamar yang memenuhi kriteria diteruskan ke perusahaan beserta skor kecocokan, sedangkan yang belum sesuai menerima alasan penolakan yang rinci.
                 </p>
 
                 {{-- Form Pencarian Cepat --}}
                 <form method="GET" action="{{ route('public.lowongan.index') }}"
-                      class="mt-7 flex flex-col gap-2 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-sm sm:flex-row sm:items-center">
-                    <div class="flex flex-1 items-center gap-2.5 px-3 py-2">
-                        <svg class="h-5 w-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                        </svg>
-                        <input type="text" name="q" value="{{ request('q') }}"
-                               placeholder="Jabatan atau keahlian"
-                               class="w-full border-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none">
+                      class="mt-7 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-2 shadow-2xs sm:flex-row sm:items-center">
+                    <div class="flex flex-1 items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 border border-slate-200/80">
+                        <x-icon name="briefcase" class="size-4.5 text-slate-400" />
+                        <label for="hero_q" class="sr-only">Jabatan atau keahlian</label>
+                        <input id="hero_q" type="text" name="q" value="{{ request('q') }}"
+                               placeholder="Jabatan, posisi, atau keahlian..."
+                               class="w-full border-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none">
                     </div>
 
-                    <div class="hidden h-7 w-px bg-slate-200 sm:block"></div>
-
-                    <div class="flex flex-1 items-center gap-2.5 px-3 py-2">
-                        <svg class="h-5 w-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                        </svg>
-                        <input type="text" name="lokasi" value="{{ request('lokasi') }}"
-                               placeholder="Lokasi kerja"
-                               class="w-full border-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none">
+                    <div class="flex flex-1 items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 border border-slate-200/80">
+                        <x-icon name="map-pin" class="size-4.5 text-slate-400" />
+                        <label for="hero_lokasi" class="sr-only">Lokasi kerja</label>
+                        <input id="hero_lokasi" type="text" name="lokasi" value="{{ request('lokasi') }}"
+                               placeholder="Lokasi kerja (mis. Jakarta, Remote)"
+                               class="w-full border-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none">
                     </div>
 
-                    <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1A56DB] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0060D0]">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                        </svg>
+                    <button type="submit" class="jt-btn-primary px-6 py-3">
+                        <x-icon name="search" class="size-4" />
                         <span>Cari Lowongan</span>
                     </button>
                 </form>
 
-                {{-- 3 Badge Keunggulan --}}
-                <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-slate-600">
+                {{-- Popular Skill Chips (Klik langsung filter /lowongan) --}}
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-semibold text-slate-500">Keahlian Populer:</span>
+                    @foreach ($popularSkills as $skill)
+                        <a href="{{ route('public.lowongan.index', ['q' => $skill]) }}"
+                           class="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 transition-colors hover:border-[#0060D0] hover:bg-blue-50 hover:text-[#0060D0]">
+                            {{ $skill }}
+                        </a>
+                    @endforeach
+                </div>
+
+                {{-- 3 Keunggulan Utama --}}
+                <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-slate-100 pt-5 text-xs font-semibold text-slate-600">
                     <span class="inline-flex items-center gap-1.5">
-                        <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                        </svg>
+                        <x-icon name="check-circle" class="size-4 text-emerald-600" />
                         Seleksi CV Otomatis
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <svg class="h-4 w-4 text-[#1A56DB]" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M11.983 1.907a.75.75 0 0 0-1.292-.657l-8.5 9.5A.75.75 0 0 0 2.75 12h6.572l-1.305 6.093a.75.75 0 0 0 1.292.657l8.5-9.5A.75.75 0 0 0 17.25 8h-6.572l1.305-6.093Z" />
-                        </svg>
-                        Skor Kecocokan Real-Time
+                        <x-icon name="zap" class="size-4 text-[#0060D0]" />
+                        Skor Kecocokan Real-Time (&lt;2 dtk)
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
-                            <path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clip-rule="evenodd" />
-                        </svg>
+                        <x-icon name="eye" class="size-4 text-emerald-600" />
                         Alasan Penolakan Transparan
                     </span>
                 </div>
@@ -75,61 +76,126 @@
 
             {{-- Kartu Pratinjau Auto-Screening --}}
             <div class="lg:col-span-5">
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <p class="text-xs font-semibold text-[#1A56DB]">Contoh Hasil Screening CV</p>
-                            <h2 class="mt-1 text-lg font-bold text-[#0A2463]">Backend Engineer (Go)</h2>
-                            <p class="text-xs text-slate-500">PT Teknologi Nusantara &bull; Jakarta Selatan</p>
+                <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-5">
+                    <div class="rounded-xl border border-slate-200 bg-white p-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-[#0060D0]">Contoh Hasil Auto-Screening CV</p>
+                                <h2 class="mt-1 text-lg font-bold text-[#0A2463]">Backend Engineer (Go)</h2>
+                                <p class="text-xs text-slate-500">PT Teknologi Nusantara &bull; Jakarta Selatan</p>
+                            </div>
+                            <x-status-badge status="Lolos Screening" />
                         </div>
-                        <x-status-badge status="Lolos Screening" />
+
+                        <div class="mt-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="text-[#0A2463]">Skor Kecocokan Kandidat</span>
+                                <span class="text-sm text-emerald-700">93% (Min. 75%)</span>
+                            </div>
+                            <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div class="h-full rounded-full bg-emerald-600" style="width: 93%"></div>
+                            </div>
+                        </div>
+
+                        <ul class="mt-4 space-y-2.5 text-xs">
+                            <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                                <span class="flex items-center gap-2 font-medium text-slate-700">
+                                    <x-icon name="check-circle" class="size-4 text-emerald-600" />
+                                    Pendidikan Min. S1 &amp; Pengalaman 2+ thn
+                                </span>
+                                <span class="font-bold text-emerald-700">Sesuai</span>
+                            </li>
+                            <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                                <span class="flex items-center gap-2 font-medium text-slate-700">
+                                    <x-icon name="check-circle" class="size-4 text-emerald-600" />
+                                    Skill Wajib (Go, PostgreSQL, REST API)
+                                </span>
+                                <span class="font-bold text-emerald-700">3/3 Cocok</span>
+                            </li>
+                            <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                                <span class="flex items-center gap-2 font-medium text-slate-700">
+                                    <x-icon name="shield-check" class="size-4 text-[#0060D0]" />
+                                    Validasi Berkas CV PDF Privat
+                                </span>
+                                <span class="font-bold text-[#0060D0]">Valid</span>
+                            </li>
+                        </ul>
+
+                        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs">
+                            <span class="text-slate-500">CV diteruskan otomatis ke dashboard HR</span>
+                            <span class="font-bold text-[#0060D0]">Siap Wawancara</span>
+                        </div>
                     </div>
 
-                    <div class="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-                        <div class="flex items-center justify-between text-xs font-semibold">
-                            <span class="text-[#0A2463]">Skor Kecocokan Kandidat</span>
-                            <span class="text-sm font-bold text-emerald-700">93%</span>
+                    {{-- Strip Statistik Ringkas --}}
+                    <div class="mt-3 grid grid-cols-3 gap-2.5 text-center">
+                        <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                            <p class="text-base font-bold text-[#0A2463]">{{ $platformStats['lowongan_aktif'] }}</p>
+                            <p class="text-[11px] font-medium text-slate-500">Lowongan Aktif</p>
                         </div>
-                        <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                            <div class="h-full rounded-full bg-emerald-600" style="width: 93%"></div>
+                        <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                            <p class="text-base font-bold text-[#0A2463]">{{ $platformStats['perusahaan_terverifikasi'] }}</p>
+                            <p class="text-[11px] font-medium text-slate-500">Perusahaan Verified</p>
                         </div>
-                    </div>
-
-                    <ul class="mt-5 space-y-3 text-xs">
-                        <li class="flex items-center justify-between gap-2">
-                            <span class="flex items-center gap-2 text-slate-700">
-                                <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                </svg>
-                                Pendidikan Minimal S1 &amp; Pengalaman 2+ tahun
-                            </span>
-                            <span class="font-semibold text-emerald-700">Sesuai</span>
-                        </li>
-                        <li class="flex items-center justify-between gap-2">
-                            <span class="flex items-center gap-2 text-slate-700">
-                                <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                </svg>
-                                Keahlian Go, PostgreSQL &amp; REST API
-                            </span>
-                            <span class="font-semibold text-emerald-700">Sesuai</span>
-                        </li>
-                        <li class="flex items-center justify-between gap-2">
-                            <span class="flex items-center gap-2 text-slate-700">
-                                <svg class="h-4 w-4 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                </svg>
-                                Berkas CV PDF terverifikasi di sistem
-                            </span>
-                            <span class="font-semibold text-emerald-700">Sesuai</span>
-                        </li>
-                    </ul>
-
-                    <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-                        <span class="text-slate-500">CV diteruskan otomatis ke tim HR</span>
-                        <span class="font-semibold text-[#1A56DB]">Siap Wawancara</span>
+                        <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                            <p class="text-base font-bold text-[#0060D0]">&lt; 2 dtk</p>
+                            <p class="text-[11px] font-medium text-slate-500">Waktu Screening</p>
+                        </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Alur 3 Langkah Auto-Screening --}}
+    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#0060D0]">Cara Kerja JobTrust</p>
+                <h2 class="mt-1 text-xl font-bold tracking-tight text-[#0A2463] sm:text-2xl">
+                    Proses Lamaran Terstruktur dalam 3 Langkah
+                </h2>
+            </div>
+        </div>
+
+        <div class="mt-5 grid gap-4 md:grid-cols-3">
+            <div class="jt-card p-5">
+                <div class="flex items-center justify-between">
+                    <span class="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-[#0060D0]">
+                        <x-icon name="file-text" class="size-5" />
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">Langkah 01</span>
+                </div>
+                <h3 class="mt-4 text-base font-bold text-[#0A2463]">Lengkapi Profil &amp; Unggah CV</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    Isi pendidikan terakhir, lama pengalaman, domisili, daftar keahlian, dan unggah CV PDF/DOCX ke penyimpanan privat sistem.
+                </p>
+            </div>
+
+            <div class="jt-card p-5">
+                <div class="flex items-center justify-between">
+                    <span class="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-[#0060D0]">
+                        <x-icon name="send" class="size-5" />
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">Langkah 02</span>
+                </div>
+                <h3 class="mt-4 text-base font-bold text-[#0A2463]">Lamar Langsung di Sistem</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    Baca syarat wajib lowongan secara transparan sebelum melamar. Sistem menjalankan Auto-Screening seketika saat lamaran dikirim.
+                </p>
+            </div>
+
+            <div class="jt-card p-5">
+                <div class="flex items-center justify-between">
+                    <span class="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                        <x-icon name="check-circle" class="size-5" />
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">Langkah 03</span>
+                </div>
+                <h3 class="mt-4 text-base font-bold text-[#0A2463]">Terima Skor &amp; Alasan Jelas</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    Kandidat lolos diteruskan ke perusahaan untuk wawancara. Jika belum memenuhi syarat, alasan penolakan rinci tampil di riwayat Anda.
+                </p>
             </div>
         </div>
     </section>
@@ -137,49 +203,76 @@
     {{-- Section Lowongan Terbaru --}}
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h2 class="text-xl font-bold tracking-tight text-[#0A2463] sm:text-2xl">
-                Lowongan Terbaru dengan Screening Otomatis
-            </h2>
+            <div>
+                <h2 class="text-xl font-bold tracking-tight text-[#0A2463] sm:text-2xl">
+                    Lowongan Terbaru dengan Screening Otomatis
+                </h2>
+                <p class="mt-1 text-xs text-slate-500">Setiap lowongan telah diverifikasi kelengkapan dan legalitas perusahaannya.</p>
+            </div>
             <a href="{{ route('public.lowongan.index') }}"
-               class="text-sm font-semibold text-[#1A56DB] transition hover:text-[#0060D0]">
-                Lihat Semua Lowongan &rarr;
+               class="inline-flex items-center gap-1.5 text-sm font-bold text-[#0060D0] transition-colors hover:text-[#103080]">
+                <span>Lihat Semua Lowongan</span>
+                <x-icon name="arrow-right" class="size-4" />
             </a>
         </div>
 
         @if ($lowonganTerbaru->isEmpty())
-            <div class="mt-6 rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-                Belum ada lowongan terpublikasi saat ini. Silakan periksa kembali nanti.
-            </div>
+            <x-empty-state class="mt-6"
+                           icon="briefcase"
+                           title="Belum ada lowongan terpublikasi saat ini"
+                           description="Perusahaan sedang menyiapkan lowongan baru dengan kriteria terstruktur. Silakan periksa kembali secara berkala."
+                           actionLabel="Daftar sebagai Perusahaan"
+                           :actionHref="route('register', ['role' => 'perusahaan'])" />
         @else
             <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($lowonganTerbaru as $lowongan)
-                    <article class="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-2xs transition hover:border-blue-200 hover:shadow-sm">
+                    @php
+                        $companyWords = preg_split('/\s+/', trim($lowongan->perusahaan->nama_perusahaan ?? 'PT')) ?: ['PT'];
+                        $companyInit = strtoupper(substr($companyWords[0] ?? 'P', 0, 1).(isset($companyWords[1]) ? substr($companyWords[1], 0, 1) : substr($companyWords[0] ?? 'T', 1, 1)));
+                    @endphp
+                    <article class="jt-card-interactive flex flex-col justify-between p-5">
                         <div>
                             <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <h3 class="truncate text-base font-bold text-[#0A2463]">
-                                        <a href="{{ route('public.lowongan.show', $lowongan) }}" class="hover:text-[#1A56DB]">
-                                            {{ $lowongan->judul }}
-                                        </a>
-                                    </h3>
-                                    <p class="mt-1 text-xs text-slate-500">
-                                        {{ $lowongan->perusahaan->nama_perusahaan }} &bull; {{ $lowongan->lokasi_kerja }}
-                                    </p>
+                                <div class="flex min-w-0 items-start gap-3">
+                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-xs font-bold text-[#0060D0]">
+                                        {{ $companyInit }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="truncate text-base font-bold text-[#0A2463]">
+                                            <a href="{{ route('public.lowongan.show', $lowongan) }}" class="hover:text-[#0060D0]">
+                                                {{ $lowongan->judul }}
+                                            </a>
+                                        </h3>
+                                        <p class="mt-0.5 truncate text-xs text-slate-600">
+                                            {{ $lowongan->perusahaan->nama_perusahaan }}
+                                        </p>
+                                    </div>
                                 </div>
                                 <x-status-badge status="Terpublikasi" />
                             </div>
 
+                            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                                <span class="inline-flex items-center gap-1">
+                                    <x-icon name="map-pin" class="size-3.5 text-slate-400" />
+                                    {{ $lowongan->lokasi_kerja }}
+                                </span>
+                                <span class="inline-flex items-center gap-1">
+                                    <x-icon name="calendar" class="size-3.5 text-slate-400" />
+                                    Batas {{ $lowongan->batas_waktu->translatedFormat('d M Y') }}
+                                </span>
+                            </div>
+
                             @if ($lowongan->kriteria)
-                                <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium">Min. {{ $lowongan->kriteria->min_pendidikan }}</span>
-                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium">Min. {{ $lowongan->kriteria->min_pengalaman_tahun }} thn</span>
-                                    <span class="rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-[#1A56DB]">Skor Min. {{ (int) round($lowongan->kriteria->batas_skor_minimal) }}%</span>
+                                <div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">Min. {{ $lowongan->kriteria->min_pendidikan }}</span>
+                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">Min. {{ $lowongan->kriteria->min_pengalaman_tahun }} thn</span>
+                                    <span class="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-bold text-[#0060D0]">Skor Min. {{ (int) round($lowongan->kriteria->batas_skor_minimal) }}%</span>
                                 </div>
 
                                 @if (! empty($lowongan->kriteria->skill_wajib))
                                     <div class="mt-3 flex flex-wrap gap-1.5">
                                         @foreach (array_slice($lowongan->kriteria->skill_wajib, 0, 4) as $skill)
-                                            <span class="rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">{{ $skill }}</span>
+                                            <span class="rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-slate-700">{{ $skill }}</span>
                                         @endforeach
                                     </div>
                                 @endif
@@ -187,15 +280,28 @@
                         </div>
 
                         <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs">
-                            <span class="text-slate-500">Batas {{ $lowongan->batas_waktu->translatedFormat('d M Y') }}</span>
+                            <span class="font-medium text-slate-500">Auto-Screening Aktif</span>
                             <a href="{{ route('public.lowongan.show', $lowongan) }}"
-                               class="font-semibold text-[#1A56DB] transition hover:text-[#0060D0]">
-                                Lamar Langsung &rarr;
+                               class="inline-flex items-center gap-1 font-bold text-[#0060D0] transition-colors hover:text-[#103080]">
+                                <span>Lamar Langsung</span>
+                                <x-icon name="arrow-right" class="size-3.5" />
                             </a>
                         </div>
                     </article>
                 @endforeach
             </div>
         @endif
+
+        {{-- Banner CTA Solid Bawah --}}
+        <div class="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-blue-200 bg-[#EFF5FF] p-7 sm:flex-row sm:items-center">
+            <div>
+                <h3 class="text-lg font-bold text-[#0A2463] sm:text-xl">Siap Memulai Rekrutmen yang Cepat &amp; Transparan?</h3>
+                <p class="mt-1 text-sm text-slate-600">Daftar sebagai Pencari Kerja untuk lamar instan, atau Perusahaan untuk menyaring kandidat terbaik otomatis.</p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-3">
+                <a href="{{ route('register') }}" class="jt-btn-primary">Daftar Pencari Kerja</a>
+                <a href="{{ route('register', ['role' => 'perusahaan']) }}" class="jt-btn-secondary">Daftar Perusahaan</a>
+            </div>
+        </div>
     </section>
 @endsection

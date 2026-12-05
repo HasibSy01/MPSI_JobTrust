@@ -4,7 +4,7 @@
 @section('page_title', 'Tinjau Lowongan')
 
 @section('page_badge')
-    <span class="hidden rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 sm:inline-flex">
+    <span class="hidden rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-[#103080] sm:inline-flex">
         {{ $antreanCount }} Antrean
     </span>
 @endsection
@@ -13,11 +13,11 @@
     {{-- Tab Antrean vs Riwayat --}}
     <div class="flex flex-wrap items-center gap-2">
         <a href="{{ route('admin.verifikasi-lowongan.index', ['tab' => 'antrean']) }}"
-           class="rounded-full px-4 py-1.5 text-xs font-semibold transition {{ $activeTab === 'antrean' ? 'bg-[#1A56DB] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
+           class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ $activeTab === 'antrean' ? 'bg-[#0060D0] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
             Antrean Tinjau ({{ $antreanCount }})
         </a>
         <a href="{{ route('admin.verifikasi-lowongan.index', ['tab' => 'riwayat']) }}"
-           class="rounded-full px-4 py-1.5 text-xs font-semibold transition {{ $activeTab === 'riwayat' ? 'bg-[#1A56DB] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
+           class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ $activeTab === 'riwayat' ? 'bg-[#0060D0] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
             Riwayat Keputusan
         </a>
     </div>
@@ -27,15 +27,15 @@
             @php
                 $latestVerif = $lowongan->verifikasiLowongans->first();
             @endphp
-            <article class="rounded-xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+            <article class="jt-card p-6">
                 <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-base font-bold text-[#0A2463]">{{ $lowongan->judul }}</h2>
                             <x-status-badge :status="$lowongan->status" />
                         </div>
-                        <p class="mt-1 text-xs text-slate-500">
-                            {{ $lowongan->perusahaan->nama_perusahaan }}
+                        <p class="mt-1 text-xs text-slate-600">
+                            <strong class="text-slate-800">{{ $lowongan->perusahaan->nama_perusahaan }}</strong>
                             ({{ $lowongan->perusahaan->status_verifikasi }})
                             &bull; {{ $lowongan->lokasi_kerja }}
                             &bull; Batas: {{ $lowongan->batas_waktu?->translatedFormat('d M Y') }}
@@ -46,13 +46,14 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             @foreach ($lowongan->perusahaan->dokumenPerusahaans as $dok)
                                 <a href="{{ route('berkas.legalitas.download', $dok) }}"
-                                   class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#1A56DB] hover:bg-blue-100">
-                                    {{ $dok->jenis_dokumen }} &darr;
+                                   class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#0060D0] transition-colors hover:bg-blue-100">
+                                    <x-icon name="download" class="size-3.5" />
+                                    <span>{{ $dok->jenis_dokumen }}</span>
                                 </a>
                             @endforeach
                         </div>
                     @else
-                        <span class="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">Belum Ada Dokumen Legalitas</span>
+                        <span class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">Belum Ada Dokumen Legalitas</span>
                     @endif
                 </div>
 
@@ -62,11 +63,11 @@
 
                         @if ($lowongan->kriteria)
                             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                                <span class="rounded-md bg-slate-100 px-2.5 py-1 font-medium">Min. {{ $lowongan->kriteria->min_pendidikan }}</span>
-                                <span class="rounded-md bg-slate-100 px-2.5 py-1 font-medium">Min. {{ $lowongan->kriteria->min_pengalaman_tahun }} thn</span>
-                                <span class="rounded-md bg-blue-50 px-2.5 py-1 font-semibold text-[#1A56DB]">Skor Min. {{ (int) round($lowongan->kriteria->batas_skor_minimal) }}%</span>
+                                <span class="rounded-md bg-slate-100 px-2.5 py-1 font-bold text-slate-700">Min. {{ $lowongan->kriteria->min_pendidikan }}</span>
+                                <span class="rounded-md bg-slate-100 px-2.5 py-1 font-bold text-slate-700">Min. {{ $lowongan->kriteria->min_pengalaman_tahun }} thn</span>
+                                <span class="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 font-bold text-[#0060D0]">Skor Min. {{ (int) round($lowongan->kriteria->batas_skor_minimal) }}%</span>
                                 @foreach ($lowongan->kriteria->skill_wajib ?? [] as $skill)
-                                    <span class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium">{{ $skill }}</span>
+                                    <span class="rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-semibold text-slate-700">{{ $skill }}</span>
                                 @endforeach
                             </div>
                         @endif
@@ -80,7 +81,7 @@
                     </div>
 
                     {{-- Form Keputusan Manual Admin --}}
-                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-5">
+                    <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 lg:col-span-5">
                         <h3 class="text-xs font-bold text-[#0A2463]">Keputusan Tinjauan Manual</h3>
 
                         <form method="POST" action="{{ route('admin.lowongan.tinjau', $lowongan) }}" class="mt-3 space-y-3">
@@ -88,19 +89,17 @@
                             @method('PATCH')
 
                             <div>
-                                <label class="block text-xs font-medium text-slate-600">Catatan Admin (Opsional / Alasan Penolakan)</label>
+                                <label class="block text-xs font-semibold text-slate-600">Catatan Admin (Opsional / Alasan Penolakan)</label>
                                 <textarea name="catatan" rows="2"
                                           placeholder="Tuliskan catatan keputusan verifikasi..."
-                                          class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#1A56DB] focus:outline-none"></textarea>
+                                          class="jt-input mt-1 py-2 text-xs"></textarea>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2">
-                                <button type="submit" name="hasil" value="Terpublikasi"
-                                        class="rounded-xl bg-[#1A56DB] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#0060D0]">
+                                <button type="submit" name="hasil" value="Terpublikasi" class="jt-btn-primary py-2 text-xs">
                                     Setujui &amp; Publikasikan
                                 </button>
-                                <button type="submit" name="hasil" value="Ditolak"
-                                        class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-rose-700">
+                                <button type="submit" name="hasil" value="Ditolak" class="jt-btn-danger py-2 text-xs">
                                     Tolak Lowongan
                                 </button>
                             </div>
@@ -109,9 +108,9 @@
                 </div>
             </article>
         @empty
-            <div class="rounded-xl border border-slate-200/80 bg-white p-12 text-center text-sm text-slate-500">
-                {{ $activeTab === 'antrean' ? 'Tidak ada antrean lowongan yang perlu ditinjau saat ini.' : 'Belum ada riwayat keputusan verifikasi.' }}
-            </div>
+            <x-empty-state icon="clipboard-check"
+                           :title="$activeTab === 'antrean' ? 'Tidak ada antrean lowongan yang perlu ditinjau' : 'Belum ada riwayat keputusan verifikasi'"
+                           description="Lowongan yang gagal verifikasi otomatis atau membutuhkan pemeriksaan legalitas manual akan muncul di halaman ini." />
         @endforelse
     </div>
 

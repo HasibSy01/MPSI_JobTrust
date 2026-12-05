@@ -189,7 +189,7 @@ class Phase3BPerusahaanAndAdminUiTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin/dashboard')
             ->assertOk()
-            ->assertSee('bg-[#17307A]')
+            ->assertSee('border-[#103080]')
             ->assertSee('Dashboard Platform')
             ->assertSee('Aktivitas Terbaru')
             ->assertSee('Buka Antrean Lowongan');
