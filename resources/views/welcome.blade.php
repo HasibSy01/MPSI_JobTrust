@@ -189,6 +189,7 @@
                     @php
                         $companyWords = preg_split('/\s+/', trim($lowongan->perusahaan->nama_perusahaan ?? 'PT')) ?: ['PT'];
                         $companyInit = strtoupper(substr($companyWords[0] ?? 'P', 0, 1).(isset($companyWords[1]) ? substr($companyWords[1], 0, 1) : substr($companyWords[0] ?? 'T', 1, 1)));
+                        $logoUrl = $lowongan->perusahaan?->logoUrl();
                         $skills = array_values((array) ($lowongan->kriteria?->skill_wajib ?? []));
                         $visibleSkills = array_slice($skills, 0, 3);
                         $extraSkillCount = max(0, count($skills) - 3);
@@ -197,9 +198,14 @@
                         <div class="min-w-0">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
-                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-xs font-bold text-[#1D63ED]">
-                                        {{ $companyInit }}
-                                    </div>
+                                    @if ($logoUrl)
+                                        <img src="{{ $logoUrl }}" alt="Logo {{ $lowongan->perusahaan->nama_perusahaan }}"
+                                             class="size-10 shrink-0 rounded-xl border border-slate-200 object-cover">
+                                    @else
+                                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-xs font-bold text-[#1D63ED]">
+                                            {{ $companyInit }}
+                                        </div>
+                                    @endif
                                     <div class="min-w-0">
                                         <h3 class="truncate text-base font-bold text-[#0B1F4B]">
                                             <a href="{{ route('public.lowongan.show', $lowongan) }}" class="hover:text-[#1D63ED]">
@@ -214,7 +220,17 @@
                                 <x-status-badge status="Terpublikasi" />
                             </div>
 
-                            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                            <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                <span class="rounded-md border border-blue-200 bg-[#EFF6FF] px-2 py-0.5 text-[#103080]">{{ $lowongan->sistem_kerja ?? 'WFO' }}</span>
+                                <span class="rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-slate-700">{{ $lowongan->jenis_kerja ?? 'Full-time' }}</span>
+                                @if ($lowongan->terbuka_fresh_graduate)
+                                    <span class="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-700">Fresh Graduate</span>
+                                @endif
+                            </div>
+
+                            <p class="mt-2 truncate text-xs font-bold text-[#0B1F4B]">{{ $lowongan->formattedSalary() }}</p>
+
+                            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                                 <span class="inline-flex min-w-0 items-center gap-1">
                                     <x-icon name="map-pin" class="size-4 text-slate-400" />
                                     <span class="truncate">{{ $lowongan->lokasi_kerja }}</span>

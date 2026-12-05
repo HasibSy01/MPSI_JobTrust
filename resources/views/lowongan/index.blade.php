@@ -48,6 +48,26 @@
                         </div>
 
                         <div>
+                            <p class="text-xs font-bold text-slate-700">Sistem Kerja</p>
+                            <select name="sistem_kerja" class="jt-input mt-1.5 py-2 text-xs">
+                                <option value="">Semua Sistem Kerja</option>
+                                @foreach (\App\Models\Lowongan::SISTEM_KERJA_OPTIONS as $sistem)
+                                    <option value="{{ $sistem }}" @selected(request('sistem_kerja') === $sistem)>{{ $sistem }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-slate-700">Jenis Pekerjaan</p>
+                            <select name="jenis_kerja" class="jt-input mt-1.5 py-2 text-xs">
+                                <option value="">Semua Jenis Kerja</option>
+                                @foreach (\App\Models\Lowongan::JENIS_KERJA_OPTIONS as $jenis)
+                                    <option value="{{ $jenis }}" @selected(request('jenis_kerja') === $jenis)>{{ $jenis }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
                             <p class="text-xs font-bold text-slate-700">Pendidikan Minimum</p>
                             <div class="mt-2.5 space-y-1.5 text-sm text-slate-700">
                                 <label class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-slate-50">
@@ -80,6 +100,8 @@
                       class="jt-card flex flex-col gap-2 p-2 sm:flex-row sm:items-center">
                     <input type="hidden" name="lokasi" value="{{ request('lokasi') }}">
                     <input type="hidden" name="min_pendidikan" value="{{ request('min_pendidikan') }}">
+                    <input type="hidden" name="sistem_kerja" value="{{ request('sistem_kerja') }}">
+                    <input type="hidden" name="jenis_kerja" value="{{ request('jenis_kerja') }}">
 
                     <div class="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-1.5">
                         <x-icon name="search" class="size-5 text-slate-400" />
@@ -102,7 +124,7 @@
                         </span>
                         <span class="text-slate-300">|</span>
                         @foreach (['' => 'Semua', 'S1' => 'Min. S1', 'D3' => 'Min. D3', 'SMA/SMK' => 'SMA/SMK'] as $eduVal => $eduLabel)
-                            <a href="{{ route('public.lowongan.index', array_filter(['q' => request('q'), 'lokasi' => request('lokasi'), 'min_pendidikan' => $eduVal], fn ($v) => $v !== null && $v !== '')) }}"
+                            <a href="{{ route('public.lowongan.index', array_filter(['q' => request('q'), 'lokasi' => request('lokasi'), 'min_pendidikan' => $eduVal, 'sistem_kerja' => request('sistem_kerja'), 'jenis_kerja' => request('jenis_kerja')], fn ($v) => $v !== null && $v !== '')) }}"
                                class="rounded-full px-3 py-1 font-semibold transition-colors {{ request('min_pendidikan', '') === $eduVal ? 'bg-[#103080] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#0B1F4B]' }}">
                                 {{ $eduLabel }}
                             </a>
@@ -128,6 +150,7 @@
                             @php
                                 $companyWords = preg_split('/\s+/', trim($lowongan->perusahaan->nama_perusahaan ?? 'PT')) ?: ['PT'];
                                 $companyInit = strtoupper(substr($companyWords[0] ?? 'P', 0, 1).(isset($companyWords[1]) ? substr($companyWords[1], 0, 1) : substr($companyWords[0] ?? 'T', 1, 1)));
+                                $logoUrl = $lowongan->perusahaan?->logoUrl();
                                 $previewScore = $matchPreviews[$lowongan->id] ?? null;
                                 $skills = array_values((array) ($lowongan->kriteria?->skill_wajib ?? []));
                                 $visibleSkills = array_slice($skills, 0, 3);
@@ -137,9 +160,14 @@
                                 <div class="min-w-0">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="flex min-w-0 items-start gap-3">
-                                            <div class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-sm font-bold text-[#1D63ED]">
-                                                {{ $companyInit }}
-                                            </div>
+                                            @if ($logoUrl)
+                                                <img src="{{ $logoUrl }}" alt="Logo {{ $lowongan->perusahaan->nama_perusahaan }}"
+                                                     class="size-11 shrink-0 rounded-xl border border-slate-200 object-cover">
+                                            @else
+                                                <div class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-sm font-bold text-[#1D63ED]">
+                                                    {{ $companyInit }}
+                                                </div>
+                                            @endif
                                             <div class="min-w-0">
                                                 <h3 class="truncate text-base font-bold text-[#0B1F4B]">
                                                     <a href="{{ route('public.lowongan.show', $lowongan) }}" class="hover:text-[#1D63ED]">
@@ -160,6 +188,16 @@
                                                 {{ (int) round($previewScore) }}% Cocok
                                             </span>
                                         @endif
+                                    </div>
+
+                                    {{-- Badge Sistem Kerja, Jenis Kerja, Fresh Graduate & Gaji --}}
+                                    <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                        <span class="rounded-md border border-blue-200 bg-[#EFF6FF] px-2 py-0.5 text-[#103080]">{{ $lowongan->sistem_kerja ?? 'WFO' }}</span>
+                                        <span class="rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-slate-700">{{ $lowongan->jenis_kerja ?? 'Full-time' }}</span>
+                                        @if ($lowongan->terbuka_fresh_graduate)
+                                            <span class="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-700">Fresh Graduate</span>
+                                        @endif
+                                        <span class="truncate rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[#0B1F4B]">{{ $lowongan->formattedSalary() }}</span>
                                     </div>
 
                                     @if ($lowongan->kriteria)

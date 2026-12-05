@@ -12,6 +12,20 @@ class Lowongan extends Model
 {
     use HasFactory;
 
+    public const SISTEM_KERJA_OPTIONS = [
+        'WFO',
+        'WFH',
+        'Hybrid',
+        'Penempatan Luar Kota',
+    ];
+
+    public const JENIS_KERJA_OPTIONS = [
+        'Full-time',
+        'Part-time',
+        'Kontrak',
+        'Magang',
+    ];
+
     protected $table = 'lowongans';
 
     /**
@@ -20,8 +34,23 @@ class Lowongan extends Model
     protected $fillable = [
         'perusahaan_id',
         'judul',
+        'jumlah_kebutuhan',
         'deskripsi',
+        'tanggung_jawab',
+        'jurusan_pendidikan',
+        'soft_skills',
+        'terbuka_fresh_graduate',
+        'gaji_min',
+        'gaji_max',
+        'tunjangan_fasilitas',
         'lokasi_kerja',
+        'sistem_kerja',
+        'jenis_kerja',
+        'jam_kerja',
+        'masa_kontrak',
+        'dokumen_persyaratan',
+        'kontak_pendaftaran',
+        'tahapan_seleksi',
         'batas_waktu',
         'status',
     ];
@@ -31,6 +60,11 @@ class Lowongan extends Model
      */
     protected $casts = [
         'batas_waktu' => 'date',
+        'jumlah_kebutuhan' => 'integer',
+        'soft_skills' => 'array',
+        'terbuka_fresh_graduate' => 'boolean',
+        'gaji_min' => 'integer',
+        'gaji_max' => 'integer',
     ];
 
     public function perusahaan(): BelongsTo
@@ -56,5 +90,25 @@ class Lowongan extends Model
     public function laporanPengaduans(): HasMany
     {
         return $this->hasMany(LaporanPengaduan::class, 'lowongan_id');
+    }
+
+    public function formattedSalary(): string
+    {
+        $min = $this->gaji_min ? (int) $this->gaji_min : null;
+        $max = $this->gaji_max ? (int) $this->gaji_max : null;
+
+        if ($min !== null && $max !== null && $max > $min) {
+            return 'Rp'.number_format($min, 0, ',', '.').' – Rp'.number_format($max, 0, ',', '.').' / bulan';
+        }
+
+        if ($min !== null) {
+            return 'Rp'.number_format($min, 0, ',', '.').' / bulan';
+        }
+
+        if ($max !== null) {
+            return 'Hingga Rp'.number_format($max, 0, ',', '.').' / bulan';
+        }
+
+        return 'Kompetitif';
     }
 }

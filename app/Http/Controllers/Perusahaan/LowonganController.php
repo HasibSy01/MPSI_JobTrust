@@ -55,20 +55,22 @@ class LowonganController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('perusahaan.lowongan.form', [
             'lowongan' => null,
+            'perusahaan' => $request->user()->perusahaan()->first(),
         ]);
     }
 
-    public function edit(Lowongan $lowongan): View
+    public function edit(Request $request, Lowongan $lowongan): View
     {
         Gate::authorize('manage', $lowongan);
         $lowongan->load('kriteria');
 
         return view('perusahaan.lowongan.form', [
             'lowongan' => $lowongan,
+            'perusahaan' => $request->user()->perusahaan()->first(),
         ]);
     }
 
@@ -83,22 +85,11 @@ class LowonganController extends Controller
         $simpanDraft = $request->boolean('simpan_draft');
 
         $lowongan = DB::transaction(function () use ($perusahaan, $validated, $simpanDraft): Lowongan {
-            $lowongan = $perusahaan->lowongans()->create([
-                'judul' => $validated['judul'],
-                'deskripsi' => $validated['deskripsi'],
-                'lokasi_kerja' => $validated['lokasi_kerja'],
-                'batas_waktu' => $validated['batas_waktu'],
-                'status' => $simpanDraft ? 'Draft' : 'Menunggu',
-            ]);
+            $lowongan = $perusahaan->lowongans()->create(
+                $this->extractLowonganPayload($validated, $simpanDraft),
+            );
 
-            $lowongan->kriteria()->create([
-                'min_pendidikan' => $validated['min_pendidikan'],
-                'min_pengalaman_tahun' => (int) $validated['min_pengalaman_tahun'],
-                'skill_wajib' => array_values($validated['skill_wajib']),
-                'batas_skor_minimal' => isset($validated['batas_skor_minimal'])
-                    ? (float) $validated['batas_skor_minimal']
-                    : 75.00,
-            ]);
+            $lowongan->kriteria()->create($this->extractKriteriaPayload($validated));
 
             return $lowongan;
         });
@@ -135,24 +126,11 @@ class LowonganController extends Controller
         $simpanDraft = $request->boolean('simpan_draft');
 
         DB::transaction(function () use ($lowongan, $validated, $simpanDraft): void {
-            $lowongan->update([
-                'judul' => $validated['judul'],
-                'deskripsi' => $validated['deskripsi'],
-                'lokasi_kerja' => $validated['lokasi_kerja'],
-                'batas_waktu' => $validated['batas_waktu'],
-                'status' => $simpanDraft ? 'Draft' : 'Menunggu',
-            ]);
+            $lowongan->update($this->extractLowonganPayload($validated, $simpanDraft));
 
             $lowongan->kriteria()->updateOrCreate(
                 ['lowongan_id' => $lowongan->id],
-                [
-                    'min_pendidikan' => $validated['min_pendidikan'],
-                    'min_pengalaman_tahun' => (int) $validated['min_pengalaman_tahun'],
-                    'skill_wajib' => array_values($validated['skill_wajib']),
-                    'batas_skor_minimal' => isset($validated['batas_skor_minimal'])
-                        ? (float) $validated['batas_skor_minimal']
-                        : 75.00,
-                ],
+                $this->extractKriteriaPayload($validated),
             );
         });
 
@@ -199,5 +177,53 @@ class LowonganController extends Controller
         }
 
         return back()->with('success', 'Lowongan berhasil ditutup.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function extractLowonganPayload(array $validated, bool $simpanDraft): array
+    {
+        return [
+            'judul' => $validated['judul'],
+            'jumlah_kebutuhan' => (int) ($validated['jumlah_kebutuhan'] ?? 1),
+            'deskripsi' => $validated['deskripsi'],
+            'tanggung_jawab' => $validated['tanggung_jawab'] ?? null,
+            'jurusan_pendidikan' => $validated['jurusan_pendidikan'] ?? null,
+            'soft_skills' => isset($validated['soft_skills']) && is_array($validated['soft_skills'])
+                ? array_values($validated['soft_skills'])
+                : null,
+            'terbuka_fresh_graduate' => (bool) ($validated['terbuka_fresh_graduate'] ?? false),
+            'gaji_min' => $validated['gaji_min'] ?? null,
+            'gaji_max' => $validated['gaji_max'] ?? null,
+            'tunjangan_fasilitas' => $validated['tunjangan_fasilitas'] ?? null,
+            'lokasi_kerja' => $validated['lokasi_kerja'],
+            'sistem_kerja' => $validated['sistem_kerja'] ?? 'WFO',
+            'jenis_kerja' => $validated['jenis_kerja'] ?? 'Full-time',
+            'jam_kerja' => $validated['jam_kerja'] ?? null,
+            'masa_kontrak' => $validated['masa_kontrak'] ?? null,
+            'dokumen_persyaratan' => $validated['dokumen_persyaratan'] ?? null,
+            'kontak_pendaftaran' => $validated['kontak_pendaftaran'] ?? null,
+            'tahapan_seleksi' => $validated['tahapan_seleksi'] ?? null,
+            'batas_waktu' => $validated['batas_waktu'],
+            'status' => $simpanDraft ? 'Draft' : 'Menunggu',
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function extractKriteriaPayload(array $validated): array
+    {
+        return [
+            'min_pendidikan' => $validated['min_pendidikan'],
+            'min_pengalaman_tahun' => (int) $validated['min_pengalaman_tahun'],
+            'skill_wajib' => array_values($validated['skill_wajib']),
+            'batas_skor_minimal' => isset($validated['batas_skor_minimal'])
+                ? (float) $validated['batas_skor_minimal']
+                : 75.00,
+        ];
     }
 }

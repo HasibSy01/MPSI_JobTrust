@@ -1,10 +1,13 @@
 @php
     $isPelamar = auth()->check() && auth()->user()->isPencariKerja();
     $layout = $isPelamar ? 'layouts.pelamar' : 'layouts.public';
-    $companyWords = preg_split('/\s+/', trim($lowongan->perusahaan->nama_perusahaan ?? 'PT')) ?: ['PT'];
+    $company = $lowongan->perusahaan;
+    $companyWords = preg_split('/\s+/', trim($company->nama_perusahaan ?? 'PT')) ?: ['PT'];
     $companyInit = strtoupper(substr($companyWords[0] ?? 'P', 0, 1).(isset($companyWords[1]) ? substr($companyWords[1], 0, 1) : substr($companyWords[0] ?? 'T', 1, 1)));
+    $logoUrl = $company?->logoUrl();
     $activeCv = $pelamarCvs->firstWhere('is_aktif', true) ?? $pelamarCvs->first();
     $selectedCvId = old('cv_id', $activeCv?->id);
+    $softSkills = array_values(array_filter((array) ($lowongan->soft_skills ?? []), fn ($s) => trim((string) $s) !== ''));
 @endphp
 
 @extends($layout)
@@ -36,29 +39,45 @@
         @endunless
 
         <div class="grid gap-6 lg:grid-cols-12">
-            {{-- Panel Kiri: Informasi Lowongan & Deskripsi --}}
-            <div class="min-w-0 lg:col-span-8">
+            {{-- Panel Kiri: 12 Standar Informasi Lowongan Lengkap --}}
+            <div class="min-w-0 space-y-6 lg:col-span-8">
                 <div class="jt-card p-6 sm:p-7">
+                    {{-- Header Identitas Perusahaan & Judul Posisi --}}
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="flex min-w-0 items-start gap-4">
-                            <div class="flex size-13 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-base font-bold text-[#1D63ED]">
-                                {{ $companyInit }}
-                            </div>
+                            @if ($logoUrl)
+                                <img src="{{ $logoUrl }}" alt="Logo {{ $company->nama_perusahaan }}"
+                                     class="size-14 shrink-0 rounded-xl border border-slate-200 object-cover">
+                            @else
+                                <div class="flex size-14 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#EFF6FF] text-base font-bold text-[#1D63ED]">
+                                    {{ $companyInit }}
+                                </div>
+                            @endif
                             <div class="min-w-0">
                                 <h2 class="text-xl font-bold tracking-tight text-[#0B1F4B] sm:text-2xl">{{ $lowongan->judul }}</h2>
                                 <div class="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                                    <span class="font-bold text-slate-800">{{ $lowongan->perusahaan->nama_perusahaan }}</span>
-                                    @if ($lowongan->perusahaan->status_verifikasi === 'Terverifikasi')
+                                    <span class="font-bold text-slate-800">{{ $company->nama_perusahaan }}</span>
+                                    <span class="rounded-full border px-2 py-0.5 text-[11px] font-bold {{ $company->isUmkm() ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-blue-200 bg-[#EFF6FF] text-[#103080]' }}">
+                                        {{ $company->isUmkm() ? 'UMKM' : 'Perusahaan/Instansi' }}
+                                    </span>
+                                    @if ($company->status_verifikasi === 'Terverifikasi')
                                         <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                                            <x-icon name="shield-check" class="size-4" />
-                                            Perusahaan Terverifikasi
+                                            <x-icon name="shield-check" class="size-3.5" />
+                                            {{ $company->isUmkm() ? 'UMKM Terverifikasi' : 'Perusahaan Terverifikasi' }}
                                         </span>
                                     @endif
-                                    <span class="text-slate-300">&bull;</span>
+                                </div>
+                                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                                     <span class="inline-flex items-center gap-1">
-                                        <x-icon name="map-pin" class="size-4 text-slate-400" />
+                                        <x-icon name="map-pin" class="size-3.5 text-slate-400" />
                                         {{ $lowongan->lokasi_kerja }}
                                     </span>
+                                    <span>&bull;</span>
+                                    <span>{{ $company->bidang_industri }}</span>
+                                    @if ($company->website_url)
+                                        <span>&bull;</span>
+                                        <a href="{{ $company->website_url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1D63ED] hover:underline">Website</a>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -66,40 +85,171 @@
                         <x-status-badge :status="$lowongan->status" />
                     </div>
 
-                    <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-4 py-3 text-xs text-slate-600">
-                        <span class="inline-flex items-center gap-1.5 font-semibold text-[#0B1F4B]">
-                            <x-icon name="building" class="size-4 text-[#1D63ED]" />
-                            {{ $lowongan->perusahaan->bidang_industri }}
+                    {{-- Ringkasan Cepat: Sistem Kerja, Jenis Kerja, Kuota, Fresh Graduate, Gaji --}}
+                    <div class="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 text-xs sm:grid-cols-4">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-500">Kompensasi / Gaji</p>
+                            <p class="mt-0.5 truncate font-bold text-[#0B1F4B]">{{ $lowongan->formattedSalary() }}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-500">Sistem Kerja</p>
+                            <p class="mt-0.5 font-bold text-[#0B1F4B]">{{ $lowongan->sistem_kerja ?? 'WFO' }}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-500">Jenis Kerja</p>
+                            <p class="mt-0.5 font-bold text-[#0B1F4B]">{{ $lowongan->jenis_kerja ?? 'Full-time' }}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-500">Kebutuhan</p>
+                            <p class="mt-0.5 font-bold text-[#0B1F4B]">{{ $lowongan->jumlah_kebutuhan ?? 1 }} orang</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                        @if ($lowongan->terbuka_fresh_graduate)
+                            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-bold text-emerald-700">
+                                <x-icon name="sparkles" class="size-3.5" />
+                                Terbuka untuk Fresh Graduate
+                            </span>
+                        @endif
+                        <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700">
+                            <x-icon name="clock" class="size-3.5 text-slate-400" />
+                            Batas Pendaftaran: {{ $lowongan->batas_waktu->translatedFormat('d M Y') }}
                         </span>
-                        <span class="inline-flex items-center gap-1.5">
-                            <x-icon name="clock" class="size-4 text-slate-400" />
-                            Batas lamaran: <strong class="text-slate-800">{{ $lowongan->batas_waktu->translatedFormat('d M Y') }}</strong>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5">
-                            <x-icon name="calendar" class="size-4 text-slate-400" />
+                        <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-600">
+                            <x-icon name="calendar" class="size-3.5 text-slate-400" />
                             Diposting {{ $lowongan->created_at?->diffForHumans() }}
                         </span>
                     </div>
 
-                    <div class="mt-6">
+                    {{-- Item 4: Deskripsi Pekerjaan --}}
+                    <div class="mt-6 border-t border-slate-100 pt-5">
                         <h3 class="text-base font-bold text-[#0B1F4B]">Deskripsi Pekerjaan</h3>
-                        <div class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $lowongan->deskripsi }}</div>
+                        <div class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $lowongan->deskripsi }}</div>
                     </div>
 
-                    @if ($lowongan->kriteria && ! empty($lowongan->kriteria->skill_wajib))
+                    {{-- Item 5: Tanggung Jawab Pekerjaan --}}
+                    @if ($lowongan->tanggung_jawab)
                         <div class="mt-6 border-t border-slate-100 pt-5">
-                            <h3 class="text-sm font-bold text-[#0B1F4B]">Keahlian Wajib yang Dinilai Auto-Screening</h3>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                @foreach ($lowongan->kriteria->skill_wajib as $skill)
-                                    <span class="rounded-lg border border-blue-200 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#103080]">{{ $skill }}</span>
-                                @endforeach
-                            </div>
+                            <h3 class="text-base font-bold text-[#0B1F4B]">Tanggung Jawab Pekerjaan</h3>
+                            <div class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $lowongan->tanggung_jawab }}</div>
                         </div>
                     @endif
 
+                    {{-- Item 6 & 7: Kualifikasi Pendidikan, Hard Skills & Soft Skills --}}
+                    <div class="mt-6 border-t border-slate-100 pt-5 space-y-4">
+                        <h3 class="text-base font-bold text-[#0B1F4B]">Kualifikasi &amp; Keterampilan</h3>
+
+                        @if ($lowongan->jurusan_pendidikan || $lowongan->kriteria)
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 text-xs">
+                                    <p class="font-semibold text-slate-500">Kualifikasi Pendidikan</p>
+                                    <p class="mt-1 font-bold text-[#0B1F4B]">
+                                        Min. {{ $lowongan->kriteria?->min_pendidikan ?? '-' }}
+                                        @if ($lowongan->jurusan_pendidikan)
+                                            ({{ $lowongan->jurusan_pendidikan }})
+                                        @endif
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 text-xs">
+                                    <p class="font-semibold text-slate-500">Pengalaman Kerja</p>
+                                    <p class="mt-1 font-bold text-[#0B1F4B]">
+                                        Min. {{ $lowongan->kriteria?->min_pengalaman_tahun ?? 0 }} tahun
+                                        @if ($lowongan->terbuka_fresh_graduate)
+                                            &bull; Terbuka Fresh Graduate
+                                        @endif
+                                    </p>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($lowongan->kriteria && ! empty($lowongan->kriteria->skill_wajib))
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">Hard Skills Wajib (Auto-Screening)</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @foreach ($lowongan->kriteria->skill_wajib as $skill)
+                                        <span class="rounded-lg border border-blue-200 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#103080]">{{ $skill }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        @if (! empty($softSkills))
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">Soft Skills (Kemampuan Nonteknis)</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @foreach ($softSkills as $soft)
+                                        <span class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{{ $soft }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Item 9, 10, 11: Gaji, Tunjangan, Jam Kerja & Masa Kontrak --}}
+                    <div class="mt-6 border-t border-slate-100 pt-5">
+                        <h3 class="text-base font-bold text-[#0B1F4B]">Gaji, Fasilitas &amp; Ketentuan Kerja</h3>
+                        <dl class="mt-3 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
+                            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                                <dt class="font-semibold text-slate-500">Rentang Gaji</dt>
+                                <dd class="mt-1 font-bold text-[#0B1F4B]">{{ $lowongan->formattedSalary() }}</dd>
+                            </div>
+                            <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                                <dt class="font-semibold text-slate-500">Jam &amp; Jadwal Kerja</dt>
+                                <dd class="mt-1 font-bold text-[#0B1F4B]">{{ $lowongan->jam_kerja ?: 'Menyesuaikan operasional perusahaan' }}</dd>
+                            </div>
+                            @if ($lowongan->masa_kontrak)
+                                <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                                    <dt class="font-semibold text-slate-500">Masa Kontrak / Durasi</dt>
+                                    <dd class="mt-1 font-bold text-[#0B1F4B]">{{ $lowongan->masa_kontrak }}</dd>
+                                </div>
+                            @endif
+                            @if ($lowongan->tunjangan_fasilitas)
+                                <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 {{ $lowongan->masa_kontrak ? '' : 'sm:col-span-2' }}">
+                                    <dt class="font-semibold text-slate-500">Tunjangan &amp; Fasilitas</dt>
+                                    <dd class="mt-1 whitespace-pre-line leading-relaxed text-slate-700">{{ $lowongan->tunjangan_fasilitas }}</dd>
+                                </div>
+                            @endif
+                        </dl>
+                    </div>
+
+                    {{-- Item 12: Dokumen Persyaratan, Tahapan Seleksi & Kontak --}}
+                    @if ($lowongan->dokumen_persyaratan || $lowongan->tahapan_seleksi || $lowongan->kontak_pendaftaran)
+                        <div class="mt-6 border-t border-slate-100 pt-5 space-y-4">
+                            <h3 class="text-base font-bold text-[#0B1F4B]">Persyaratan Pendaftaran &amp; Alur Seleksi</h3>
+
+                            @if ($lowongan->dokumen_persyaratan)
+                                <div>
+                                    <p class="text-xs font-bold text-slate-700">Dokumen yang Harus Disiapkan</p>
+                                    <div class="mt-1.5 whitespace-pre-line rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-slate-700">{{ $lowongan->dokumen_persyaratan }}</div>
+                                </div>
+                            @endif
+
+                            @if ($lowongan->tahapan_seleksi)
+                                <div>
+                                    <p class="text-xs font-bold text-slate-700">Urutan Tahapan Seleksi</p>
+                                    <div class="mt-1.5 whitespace-pre-line rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-slate-700">{{ $lowongan->tahapan_seleksi }}</div>
+                                </div>
+                            @endif
+
+                            @if ($lowongan->kontak_pendaftaran)
+                                <p class="text-xs text-slate-600">
+                                    <strong class="text-slate-700">Kontak / Info Tambahan:</strong> {{ $lowongan->kontak_pendaftaran }}
+                                    <span class="text-slate-500">(Pengiriman lamaran &amp; CV utama tetap diproses melalui tombol Lamar Sekarang di JobTrust).</span>
+                                </p>
+                            @endif
+                        </div>
+                    @endif
+
+                    {{-- Identitas Alamat Perusahaan --}}
                     <div class="mt-6 border-t border-slate-100 pt-5 text-xs text-slate-600">
                         <p class="font-bold text-slate-700">Alamat Perusahaan</p>
-                        <p class="mt-1">{{ $lowongan->perusahaan->alamat }}</p>
+                        <p class="mt-1">
+                            {{ $company->alamat }}
+                            @if ($company->kabupaten_kota || $company->provinsi)
+                                &bull; {{ collect([$company->kabupaten_kota, $company->provinsi])->filter()->implode(', ') }}
+                            @endif
+                        </p>
                     </div>
                 </div>
             </div>
@@ -123,6 +273,9 @@
                                     <p class="font-bold text-slate-800">Pendidikan minimal</p>
                                     <p class="mt-0.5 text-xs text-slate-500">
                                         Min. {{ $lowongan->kriteria->min_pendidikan }}
+                                        @if ($lowongan->jurusan_pendidikan)
+                                            &bull; {{ $lowongan->jurusan_pendidikan }}
+                                        @endif
                                         @if ($isPelamar && $pelamar?->pendidikan_terakhir)
                                             (Anda: {{ $pelamar->pendidikan_terakhir }})
                                         @endif
@@ -167,7 +320,7 @@
                             <div class="flex items-start justify-between gap-3 py-3">
                                 <div class="min-w-0">
                                     <p class="font-bold text-slate-800">Domisili / Lokasi</p>
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $lowongan->lokasi_kerja }}</p>
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ $lowongan->lokasi_kerja }} ({{ $lowongan->sistem_kerja ?? 'WFO' }})</p>
                                 </div>
                                 @if ($preview !== null)
                                     <span class="shrink-0 text-xs font-bold {{ $preview['loc_ok'] ? 'text-emerald-700' : 'text-slate-500' }}">
@@ -260,7 +413,7 @@
                             </div>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-[#0B1F4B]">{{ $lowongan->judul }}</p>
-                                <p class="truncate text-xs text-slate-500">{{ $lowongan->perusahaan->nama_perusahaan }} &bull; {{ $lowongan->lokasi_kerja }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ $company->nama_perusahaan }} &bull; {{ $lowongan->lokasi_kerja }}</p>
                             </div>
                         </div>
                         <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">

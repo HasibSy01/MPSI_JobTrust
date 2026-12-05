@@ -71,6 +71,18 @@ class PublicLowonganController extends Controller
             $query->whereHas('kriteria', fn ($k) => $k->where('min_pendidikan', $minPendidikan));
         }
 
+        if ($sistemKerja = trim((string) $request->query('sistem_kerja', ''))) {
+            if (in_array($sistemKerja, Lowongan::SISTEM_KERJA_OPTIONS, true)) {
+                $query->where('sistem_kerja', $sistemKerja);
+            }
+        }
+
+        if ($jenisKerja = trim((string) $request->query('jenis_kerja', ''))) {
+            if (in_array($jenisKerja, Lowongan::JENIS_KERJA_OPTIONS, true)) {
+                $query->where('jenis_kerja', $jenisKerja);
+            }
+        }
+
         $lowongans = $query->latest()->paginate(15);
 
         if ($request->expectsJson()) {
@@ -193,10 +205,11 @@ class PublicLowonganController extends Controller
 
         $lokasiNorm = mb_strtolower(trim((string) $lowongan->lokasi_kerja));
         $domisiliNorm = mb_strtolower(trim((string) ($pelamar->domisili ?? '')));
-        $locOk = $lokasiNorm !== '' && (
+        $isWfh = strtoupper(trim((string) ($lowongan->sistem_kerja ?? ''))) === 'WFH';
+        $locOk = $isWfh || ($lokasiNorm !== '' && (
             str_contains($lokasiNorm, 'remote')
             || ($domisiliNorm !== '' && (str_contains($lokasiNorm, $domisiliNorm) || str_contains($domisiliNorm, $lokasiNorm)))
-        );
+        ));
         $skorLoc = $locOk ? 5.0 : 0.0;
 
         return [

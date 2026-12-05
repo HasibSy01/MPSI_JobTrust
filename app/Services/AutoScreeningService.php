@@ -132,7 +132,7 @@ class AutoScreeningService
                 ? 20.0
                 : ($pelamarExp / $minExp) * 20.0;
 
-            $skorDomisili = $this->matchesLocation($pelamar->domisili, $lowongan->lokasi_kerja)
+            $skorDomisili = $this->matchesLocation($pelamar->domisili, $lowongan->lokasi_kerja, $lowongan->sistem_kerja)
                 ? 5.0
                 : 0.0;
 
@@ -304,8 +304,12 @@ class AutoScreeningService
         return $map;
     }
 
-    private function matchesLocation(?string $domisili, ?string $lokasiKerja): bool
+    private function matchesLocation(?string $domisili, ?string $lokasiKerja, ?string $sistemKerja = null): bool
     {
+        if (strtoupper(trim((string) ($sistemKerja ?? ''))) === 'WFH') {
+            return true;
+        }
+
         $lokasiNorm = mb_strtolower(trim((string) ($lokasiKerja ?? '')));
         if ($lokasiNorm === '') {
             return false;
