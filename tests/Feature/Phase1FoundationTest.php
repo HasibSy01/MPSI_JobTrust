@@ -436,21 +436,30 @@ class Phase1FoundationTest extends TestCase
     public function test_database_seeder_is_idempotent_and_populates_expected_demo_data(): void
     {
         Storage::fake('local');
+        Storage::fake('public');
 
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('users', 5);
-        $this->assertDatabaseCount('perusahaans', 2);
-        $this->assertDatabaseCount('dokumen_perusahaans', 2);
-        $this->assertDatabaseCount('pencari_kerjas', 2);
-        $this->assertDatabaseCount('cvs', 1);
-        $this->assertDatabaseCount('lowongans', 1);
-        $this->assertDatabaseCount('kriteria_lowongans', 1);
+        $this->assertDatabaseCount('users', 9);
+        $this->assertDatabaseCount('perusahaans', 4);
+        $this->assertDatabaseCount('dokumen_perusahaans', 8);
+        $this->assertDatabaseCount('pencari_kerjas', 4);
+        $this->assertDatabaseCount('cvs', 3);
+        $this->assertDatabaseCount('lowongans', 4);
+        $this->assertDatabaseCount('kriteria_lowongans', 4);
+        $this->assertDatabaseCount('lamarans', 3);
+        $this->assertDatabaseCount('laporan_pengaduans', 1);
 
-        Storage::disk('local')->assertExists('legalitas/nib_pt_teknologi_nusantara.pdf');
-        Storage::disk('local')->assertExists('legalitas/npwp_pt_teknologi_nusantara.pdf');
+        Storage::disk('public')->assertExists('logos/pt_teknologi_nusantara.png');
+        Storage::disk('public')->assertExists('logos/kopi_mattirotasi.png');
+        Storage::disk('local')->assertExists('legalitas/sk_kemenkumham_pt_teknologi_nusantara.pdf');
+        Storage::disk('local')->assertExists('legalitas/id_hrd_pt_teknologi_nusantara.pdf');
+        Storage::disk('local')->assertExists('legalitas/ktp_owner_kopi_mattirotasi.pdf');
+        Storage::disk('local')->assertExists('legalitas/bukti_usaha_kopi_mattirotasi.pdf');
         Storage::disk('local')->assertExists('cv/cv_budi_santoso.pdf');
+        Storage::disk('local')->assertExists('cv/cv_siti_rahma.pdf');
+        Storage::disk('local')->assertExists('cv/cv_rina_putri.pdf');
 
         $this->assertDatabaseHas('users', [
             'email' => 'admin@jobtrust.id',
@@ -463,15 +472,48 @@ class Phase1FoundationTest extends TestCase
         ]);
         $this->assertDatabaseHas('perusahaans', [
             'nama_perusahaan' => 'PT Teknologi Nusantara',
+            'tipe_usaha' => 'perusahaan',
+            'provinsi' => 'Sulawesi Selatan',
+            'kabupaten_kota' => 'Kota Makassar',
             'status_verifikasi' => 'Terverifikasi',
         ]);
         $this->assertDatabaseHas('perusahaans', [
             'nama_perusahaan' => 'CV Berkah Mandiri',
+            'tipe_usaha' => 'perusahaan',
+            'status_verifikasi' => 'Menunggu',
+        ]);
+        $this->assertDatabaseHas('perusahaans', [
+            'nama_perusahaan' => 'Kopi Mattirotasi Parepare',
+            'tipe_usaha' => 'umkm',
+            'kabupaten_kota' => 'Kota Parepare',
+            'status_verifikasi' => 'Terverifikasi',
+        ]);
+        $this->assertDatabaseHas('perusahaans', [
+            'nama_perusahaan' => 'Bengkel Maju Jaya Pinrang',
+            'tipe_usaha' => 'umkm',
+            'nib' => null,
             'status_verifikasi' => 'Menunggu',
         ]);
         $this->assertDatabaseHas('lowongans', [
             'judul' => 'Backend Engineer (Go)',
+            'sistem_kerja' => 'Hybrid',
             'status' => 'Terpublikasi',
+        ]);
+        $this->assertDatabaseHas('lowongans', [
+            'judul' => 'UI/UX Designer',
+            'sistem_kerja' => 'WFH',
+            'terbuka_fresh_graduate' => true,
+            'status' => 'Terpublikasi',
+        ]);
+        $this->assertDatabaseHas('lowongans', [
+            'judul' => 'Barista & Crew Kedai Kopi',
+            'status' => 'Terpublikasi',
+        ]);
+        $this->assertDatabaseHas('lowongans', [
+            'judul' => 'Staff Administrasi Lapangan',
+            'jenis_kerja' => 'Kontrak',
+            'masa_kontrak' => '6 bulan',
+            'status' => 'Ditinjau Admin',
         ]);
     }
 }
